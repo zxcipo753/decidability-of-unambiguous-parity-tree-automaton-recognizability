@@ -1,8 +1,8 @@
 # Decidability of Unambiguous Parity Tree Automaton Recognizability
 
-Qian Peng and Peiwei Wu · January 1, 2027
+Qian Peng and Peiwei Wu · v1.0.1 · January 1, 2027
 
-Repository `decidability-of-unambiguous-parity-tree-automaton-recognizability`
+Repository `decidability-of-unambiguous-parity-tree-automaton-recognizability` · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25861097)
 
 ## Results
 
@@ -24,10 +24,14 @@ infinite branches.
 ## Manuscript
 
 [main.tex](main.tex) contains the definitions, proofs, algorithm and
-bibliography. It uses the standard LaTeX article class, Latin Modern,
-AMS packages, geometry, microtype, booktabs and hyperref. Two pdfLaTeX
-passes resolve the cross-references. No external figures, bibliography
-database or generated data files are needed.
+bibliography. The release PDF was built with Tectonic using the
+`xdvipdfmx` backend. For a standard LaTeX build, compile `main.tex`
+with pdfLaTeX twice to resolve cross-references. The two build routes
+can produce different pagination and PDF bytes.
+
+The source uses the article class, Latin Modern, AMS packages, geometry,
+microtype, booktabs and hyperref. It needs no external figures,
+bibliography database or generated data files.
 
 ## Reproduce the finite checks
 
@@ -35,17 +39,20 @@ Run the following command from the repository root with Python 3.9 or
 later and assertions enabled. Only the standard library is needed.
 
 ```sh
-python3 verify.py
+OMP_NUM_THREADS=1 python3 -I -B -W error verify.py
 ```
 
 A successful run exits with status 0 and ends with
 `PASS. All finite checks completed.` The checks include
 
-- regular erasure witnesses of ranks 1, 2, 3 and 4 for the four examples
-  with bounded numbers of right steps
-- 75 comparisons of periodic spine values with full parity games
+- regular erasure witnesses with exact discovery rounds and ranks
+  $(1,1)$, $(2,2)$, $(3,3)$ and $(4,4)$ for right-step budgets 0 through 3
+- a round-zero witness for a 1,100-state cyclic table and rank zero for
+  a chain with its first mark at depth 349
+- 75 randomized priority checks sampled from `0..4` comparing periodic spine profiles with full parity games (so individual trials may use a single parity), plus a fixed example with competing even and odd loops
 - all 449 transformation monoids on three labelled points in which every
-  element has a fixed point
+  element has a fixed point, covering 2,679 choices of a nonsingleton
+  idempotent image and a base point within it
 - the minimal closed algebras of sizes 4, 9, 16 and 25
 - exhaustive binary tables through size four, including 46,340 four-point
   orbits after the fixed-point and surjectivity checks, with no orbit
@@ -80,7 +87,29 @@ Unfold from `root` to obtain the witness. The returned `profile` is the
 set of successful states at that root. The discovery round bounds the
 rank of the set of all-zero branches.
 
+## Resource limits
+
+The membership game uses an explicit work stack. The rank calculation
+visits zero vertices reachable from the root through zeros, then evaluates
+their strongly connected components in reverse topological order. Neither
+routine needs a larger Python recursion limit.
+
+Time and memory can still limit the witness search. With $n$ states and
+$d$ distinct priorities, there are at most $2^n$ profiles and up to
+$2^{n^2 d}$ distinct period relations per round. The search retains a
+word for each relation and a generator for each discovered profile.
+Setting `audit=True` also solves a membership game for each period
+product. The 1,100-state test stops before the first expansion. The
+exhaustive binary-table checks cover sizes one through four.
+
+## Lean 4 formalization
+
+The separate archive `UPTA-Recognizability-lean4.tar.gz` formalizes all 18 numbered theorems, propositions, lemmas, and corollaries in the manuscript (`UPTA.decision`, `UPTA.erasure`, `UPTA.MSO.choice`, and all supporting results). The executable routines `UPTA.erase` / `UPTA.eraseTrimmed` target statewise unambiguous or trimmed inputs, while general UPTA erasure existence is proved nonconstructively by `UPTA.separate` in accordance with Theorem 1.2. Inside the archive, `SCOPE.md` maps each result to its Lean file and declarations (including `UPTA/Sections.lean` for Lemma 9.1 and `UPTA/Partitions.lean` for Lemma 9.2) and documents the adapted `Parity/` library layout.
+
 ## Citation and license
 
-Use [CITATION.cff](CITATION.cff) for software citation details. The
-release is distributed under the [MIT License](LICENSE).
+Use [CITATION.cff](CITATION.cff) for software citation details. The manuscript is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the verification software (`verify.py`) and Lean 4 code under the [MIT License](LICENSE).
+
+[SHA256SUMS.txt](SHA256SUMS.txt) covers the six release files
+`CITATION.cff`, `LICENSE`, `README.md`, `main.pdf`, `main.tex` and
+`verify.py`. The manifest excludes itself and all dotfiles.

@@ -1,6 +1,8 @@
 {
   "title": "Decidability of Unambiguous Parity Tree Automaton Recognizability",
-  "upload_type": "software",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.1",
   "publication_date": "2027-01-01",
   "creators": [
     {
@@ -12,9 +14,17 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "This release contains a self-contained manuscript and a Python verification program. The manuscript gives a decision procedure for unambiguous parity tree automaton recognizability and constructs a presentation on positive instances. It proves that every n-state unambiguous parity tree automaton rejecting the all-zero tree also rejects a regular tree whose set of all-zero branches is countable and has Cantor–Bendixson rank at most 2^n − 1. The proof also rules out monadic second-order choice of a unique leaf on thin binary trees. The program constructs regular erasure witnesses and checks finite instances of the algebraic and parity-game arguments.",
-  "license": "MIT",
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "type": "ContactPerson"
+    }
+  ],
+  "description": "<p>First released on 2027-01-01 (v1 DOI: 10.5281/zenodo.25861098).</p><p>We decide whether a regular language of infinite binary trees has an unambiguous parity tree automaton and construct one whenever it exists. Every n-state unambiguous parity tree automaton rejecting the all-zero tree rejects a regular tree whose all-zero branches form an at most countable set of Cantor–Bendixson rank at most 2^n − 1. We also rule out monadic second-order choice of a unique leaf on thin binary trees.</p><p>The accompanying archive UPTA-Recognizability-lean4.tar.gz formalizes the numbered results in Lean 4. The Python program constructs erasure witnesses for statewise unambiguous inputs and checks finite instances of the algebraic and parity-game arguments.</p><p>The manuscript is licensed under CC BY 4.0. The Python and Lean 4 code are licensed under MIT.</p>",
+  "license": "cc-by-4.0",
   "access_right": "open",
+  "language": "eng",
   "keywords": [
     "unambiguous parity tree automata",
     "infinite trees",
@@ -22,5 +32,18 @@
     "monadic second-order logic",
     "Cantor-Bendixson rank",
     "finite transformation monoids"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25861098",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/zxcipo753/decidability-of-unambiguous-parity-tree-automaton-recognizability",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
   ]
 }

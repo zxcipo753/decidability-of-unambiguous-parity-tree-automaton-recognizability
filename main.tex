@@ -5,7 +5,7 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,hyperfootnotes=false]{hyperref}
 \hypersetup{
   pdftitle={Decidability of Unambiguous Parity Tree Automaton Recognizability},
   pdfauthor={Qian Peng and Peiwei Wu}
@@ -42,33 +42,50 @@
 \date{January 1, 2027}
 
 \begin{document}
+\begingroup
+\renewcommand{\thefootnote}{}
 \maketitle
+\endgroup
 
 \begin{abstract}
-Given a nondeterministic parity automaton on infinite binary trees, we
-decide whether its language has an unambiguous parity presentation and
-construct one whenever it exists. The proof uses a separation problem
-on trees labelled by bits. Every finite-state unambiguous parity tree
-automaton that rejects the all-zero tree also rejects a regular tree
-whose set of all-zero branches is countable. For \(n\) states we can
-compute such a tree with Cantor--Bendixson rank at most \(2^n-1\) for
-that branch set. The key finite argument turns a closed walk of minimum
-transformation rank into a strict decrease from every point of a finite
-set. To obtain the decision procedure we prove a simultaneous
-substitution lemma for countably many holes and use it to justify a
-finite search over partitions into rectangles. The same closed-walk
-argument rules out monadic second-order choice of a unique leaf on
-thin binary trees.
+We decide whether a given nondeterministic parity automaton on
+infinite binary trees has an equivalent unambiguous parity tree
+automaton. Whenever such an automaton exists, we construct one
+without a prescribed bound on its size or priorities.
+
+We prove a nonseparation theorem for bit-labelled trees.
+Every unambiguous parity tree automaton that rejects the all-zero
+tree also rejects a regular tree with at most countably many
+all-zero branches. For an automaton with \(n\) states we construct
+such a tree whose set of all-zero branches has
+Cantor--Bendixson rank at most \(2^n-1\). A tree's profile records
+the states from which it is accepted. The proof uses products of
+transformations along closed walks to find a periodic branch on
+which predicted and actual profiles agree.
+
+The decision procedure searches for partitions of pairs of child
+profiles into rectangles. A substitution lemma justifies simultaneous
+changes to the countably many side subtrees along a branch. For a
+nonempty language with an unambiguous presentation, the search includes
+a candidate for which any incorrect prediction in an accepting run would
+yield the forbidden separator. The periodic branch argument also rules out
+monadic second-order choice of a leaf on thin ranked binary trees.
 \end{abstract}
 
 \section{Introduction and results}\label{sec:intro}
 
-Unambiguity constrains the number of successful computations while
-leaving the automaton free to guess. For a given automaton, two
-distinct successful runs on one tree can be sought by an ordinary
-automata construction. The language question allows the entire
-presentation to change. In particular, a negative answer has to rule
-out unambiguous presentations of every finite size.
+A nondeterministic tree automaton can check that some node carries a
+mark by guessing a path to such a node. If several nodes are marked,
+there may be several accepting runs. Can one recognize the same
+language with at most one accepting run on each tree?
+
+For a fixed automaton, a product construction tests unambiguity
+by looking for two accepting runs that differ at some node of a
+common input. The question above concerns the language. To answer
+it negatively one has to rule out equivalent unambiguous automata
+of every finite size and with arbitrarily many priorities.
+Our main result settles this decision problem for regular tree
+languages.
 
 \begin{theorem}[Recognizability]\label{thm:decision}
 There is an algorithm that, given a nondeterministic parity tree
@@ -78,12 +95,14 @@ unambiguous parity tree automaton \textup{(UPTA)} recognizes
 an automaton. It requires no input bound on its size or priorities.
 \end{theorem}
 
-The inputs here are full ordered infinite binary trees. Write
-\(\Dir=\{0,1\}\) for the directions and
-\(\Trees_\Sigma=\Sigma^{\Dir^*}\) for trees over \(\Sigma\).
-When the alphabet is itself \(\Dir\), call a label \(1\) a \emph{mark}.
-Write \(Z\) for the tree without marks and \(O\) for the tree marked
-everywhere. For \(t\in\Trees_{\Dir}\) put
+The automata read full ordered infinite binary trees. We write
+\(\Dir=\{0,1\}\) for the set of directions and
+\(\Trees_\Sigma=\Sigma^{\Dir^*}\) for the space of trees over \(\Sigma\).
+
+The example of a marked node plays a central role in the proof.
+Over the alphabet \(\Dir\), a \emph{mark} is an occurrence of \(1\).
+We denote by \(Z\) the tree without marks and by \(O\) the tree
+marked everywhere. For \(t\in\Trees_{\Dir}\) we define
 \[
 \begin{aligned}
  B_0(t)&=\{\beta\in\Dir^\omega :
@@ -91,16 +110,21 @@ everywhere. For \(t\in\Trees_{\Dir}\) put
  \Thin&=\{t\in\Trees_{\Dir}:B_0(t)\text{ is at most countable}\}.
 \end{aligned}
 \]
-The prefix of length zero is the root. The set \(B_0(t)\) is closed
-in Cantor space. We write \(\CB(F)\leq j\) when \(j\) successive
+The prefix of length zero is the root. Thus a mark at the root
+already excludes every branch from \(B_0(t)\). This set is closed
+in Cantor space. We write \(\CB(F)\leq j\) if \(j\) successive
 deletions of isolated points leave the closed set \(F\) empty.
-Thus the empty set has rank zero and a singleton has rank one.
+The empty set has rank zero and a singleton has rank one.
 
-For an automaton \(\B\), let \(\Prof_{\B}(t)\) consist of all states
-from which \(t\) has an accepting run. A trimmed automaton retains
-only states occurring in accepting runs from its initial state. A
-regular tree is the unfolding of a finite rooted labelled graph with
-two ordered successors at every vertex.
+To express what happens to acceptance when we erase all marks,
+we consider runs from arbitrary states. For an automaton \(\B\),
+the \emph{profile} \(\Prof_{\B}(t)\) is the set of states
+from which \(t\) admits an accepting run. A state is unambiguous
+if every input admits at most one accepting run from that state.
+A trimmed automaton retains only states occurring in accepting
+runs from its initial state.
+A tree is regular if it is the unfolding of a finite rooted labelled
+graph with two ordered successors at every vertex.
 
 \begin{theorem}[Erasure and separation]\label{thm:erasure}
 For a trimmed \(n\)-state UPTA \(\B\) over \(\Dir\) one can compute
@@ -116,18 +140,33 @@ rejects. No finite-state UPTA language \(L\) satisfies
 \(\Thin\subseteq L\subseteq\Trees_{\Dir}\setminus\{Z\}\).
 \end{theorem}
 
-The inclusion in~\eqref{eq:erasure} says that erasing all marks of
-one witness preserves success from every successful state. The
-rank bound measures the surviving zero branches of the witness
-\emph{before} erasure. The separator problem has a simple open
-solution if unambiguity is dropped, namely the language of trees
-with at least one mark. Section~\ref{sec:topology} explains why
-Borel projection does not supply the obstruction.
+The upper endpoint \(\Trees_{\Dir}\setminus\{Z\}\) is precisely the
+open language of trees with at least one mark. In 2010, Carayol,
+L\"oding, Niwi\'nski and Walukiewicz~\cite[\S4, Lemma~4.1 and Theorem~4.1]{CLNW}
+proved that this language has no UPTA presentation.
+In his ICALP 2018 paper,
+Skrzypczak~\cite[p.~140:2, references~6 and~15]{Skrzypczak18}
+also credits Niwi\'nski and Walukiewicz with this example and
+identifies the one-sided decision problem of Theorem~\ref{thm:decision}.
 
-We also consider ranked binary trees in which every node is either
-a leaf or has two ordered children. Such a tree is \emph{thin} if
-it has at most countably many infinite branches. A thin tree always
-has a leaf, since a leafless one would contain every binary branch.
+The decision procedure needs a stronger statement. A separator is
+free to reject any marked tree outside \(\Thin\), so the result for
+the upper endpoint alone leaves open the possibility of a smaller
+separator. Theorem~\ref{thm:erasure} excludes every such separator.
+For an \(n\)-state UPTA rejecting \(Z\), it supplies a regular tree
+in \(\Thin\) that the automaton rejects. The bound \(2^n-1\) applies
+to the zero-branch set of this tree \emph{before} erasure.
+Under statewise unambiguity, \eqref{eq:erasure} ensures that
+erasing all marks on this single witness preserves acceptance
+from every successful state at once. Section~\ref{sec:topology}
+explains why Borel projection does not give nonseparation.
+
+A related choice problem concerns ranked binary trees, in which
+each node is either a leaf or has two ordered children. Such a tree
+is \emph{thin} if it has at most countably many infinite branches.
+Every thin tree has a leaf, since a tree without leaves would have
+every binary branch. The difficulty is to single out one leaf by a
+formula that works on all thin trees.
 
 \begin{corollary}[Leaf choice]\label{cor:choice}
 There is no monadic second-order formula \(\varphi(x)\) that selects
@@ -135,55 +174,90 @@ exactly one leaf on every thin ranked binary tree. This holds even
 with no requirement on the formula outside the thin trees.
 \end{corollary}
 
-\paragraph{Background.}
-Bilkowski and Skrzypczak~\cite{BS} studied unambiguity together with
-uniformization on infinite trees. Their analysis of languages for
-which both polarities admit unambiguous presentations led to the
-thin-tree choice question. Skrzypczak~\cite{Skrzypczak} developed
-the uniformization perspective further. Corollary~\ref{cor:choice}
-addresses the leaf formulation directly. Applying
-Theorem~\ref{thm:decision} separately to a language and its complement
-also decides the two-sided presentation problem.
-Related work on changing the acceptance condition includes the
-index problem for deterministic input automata studied by
-Niwi\'nski and Walukiewicz~\cite{NWIndex} and the reduction of the
-nondeterministic index problem to a boundedness problem by Colcombet
-and L\"oding~\cite{CL}. Here the finite search is based on sections
-of the given language, and we prove its completeness directly.
+\paragraph{One-sided and two-sided recognizability.}
+Bilkowski and Skrzypczak~\cite{BS} distinguished the one-sided
+question from the problem of deciding whether both a language and
+its complement admit unambiguous presentations. For the two-sided
+problem, completeness of their procedure in the general case
+depended on a conjecture about choice on thin
+trees~\cite[Conjecture~1 and Theorem~5]{BS}.
+Corollary~\ref{cor:choice} proves the leaf formulation
+in~\cite[\S4]{BS} directly. Skrzypczak~\cite{Skrzypczak} studies
+uniformization on thin trees. Applying Theorem~\ref{thm:decision}
+separately to a language and its complement decides the two-sided
+problem.
 
-\paragraph{Strategy.}
-An automaton that fails to accept \(Z\) supplies a strategy for
-choosing a rejecting branch. On a small algebra of profiles this
-strategy has to follow one child of every possible decomposition.
-The finite argument in Sections~\ref{sec:monoid}
-and~\ref{sec:spine} forces it to follow a periodic spine whose
-profiles are all realized there. This contradicts acceptance.
-Sections~\ref{sec:erasure} and~\ref{sec:compute} derive the witness
-and its rank, and Section~\ref{sec:choice} gives the leaf argument.
-In the decision procedure a locally consistent description of an
-input can be wrong at infinity. Sections~\ref{sec:substitution}
-and~\ref{sec:search} show that such an error in the intended
-construction would itself yield a forbidden separator.
-Section~\ref{sec:square} exhibits finite algebras that clarify the
-role of closed walks, and Section~\ref{sec:checks} records finite
-checks.
+The search for an equivalent automaton subject to a restriction
+also arises in the index problem. Niwi\'nski and
+Walukiewicz~\cite{NWIndex} studied that problem for deterministic
+input automata, and Colcombet and L\"oding~\cite{CL} reduced the
+nondeterministic index problem to a boundedness problem. For
+unambiguity we obtain a finite search from sections of the given
+language.
+
+\paragraph{Outline of the proof.}
+How does the marked-node example enter the decision procedure?
+The search constructs candidate automata that guess a set of
+possible profiles at each node. On a nonempty positive instance we
+can choose a candidate for which a wrong guess in a successful run
+would yield an unambiguous separator.
+
+Rejection of \(Z\) gives the player choosing directions a winning
+strategy in the game on zero transitions. We work in a minimal
+nonempty family of profiles closed under adjoining a zero root
+and forming periodic zero spines. If a state losing on the
+all-zero tree occurs in one of these profiles, then for each
+decomposition of the profile into two child profiles, statewise
+unambiguity forces a unique transition from that state. The
+strategy selects a child, again in a losing state. The difficulty
+is to realize the successive profiles on a single tree.
+Sections~\ref{sec:monoid} and~\ref{sec:spine} use products along
+closed walks to obtain such a realization on a periodic branch.
+The strategy would then trace a rejecting branch in a successful
+run.
+Sections~\ref{sec:erasure} and~\ref{sec:compute} turn this argument
+into the erasure theorem with its rank bound.
+Section~\ref{sec:choice} applies the same argument to the path
+leading to a selected leaf.
+
+For the reduction, a rectangle specifies the two sets of profiles
+allowed at the children of a node. Partitioning the possible pairs
+into rectangles makes the choice unique once the true child profiles
+are known. On an infinite tree, however, locally consistent guesses
+can be wrong. To constrain them along a branch, we must account for
+all the subtrees hanging off that branch at once.
+Section~\ref{sec:substitution} proves a simultaneous substitution
+property for these subtrees. In Section~\ref{sec:search} we use
+it to construct the candidate on nonempty positive instances. If a guess
+in a successful run were wrong, marking the positions at which
+we replace subtrees would give the forbidden separator.
+
+Section~\ref{sec:square} illustrates the role of closed walks in
+the finite argument, and Section~\ref{sec:checks} describes the
+finite checks of the constructions.
 
 \section{Automata and effective operations}\label{sec:prelim}
 
-A parity tree automaton has a finite set \(Q\) of states, an initial
-state \(q_{\mathrm{in}}\), a set of rows
-\(\Delta\subseteq Q\times\Sigma\times Q\times Q\), and a priority
-map \(\Omega:Q\to\mathbb{N}\). We write \(t_v(u)=t(vu)\) for
-the cone rooted at \(v\). A run from \(q\) is a labelling
-\(\rho:\Dir^*\to Q\) with \(\rho(\epsilon)=q\) and
+A parity tree automaton has a finite state set \(Q\), an initial
+state \(q_{\mathrm{in}}\), a transition relation
+\(\Delta\subseteq Q\times\Sigma\times Q\times Q\) and a priority
+map \(\Omega:Q\to\mathbb{N}\). We call the transitions \emph{rows}.
+We write \(t_v(u)=t(vu)\) for the cone rooted at \(v\).
+A run from \(q\) is a labelling \(\rho:\Dir^*\to Q\) with
+\(\rho(\epsilon)=q\) such that
 \[
  (\rho(v),t(v),\rho(v0),\rho(v1))\in\Delta
  \quad\text{for every }v\in\Dir^*.
 \]
-It is successful if on every branch the largest priority occurring
-infinitely often is even. A UPTA has at most one successful state
-labelling from \(q_{\mathrm{in}}\) on any input. Rows are a set, so
-repeating a row cannot create a second choice.
+The run is successful if on every branch the largest priority
+occurring infinitely often is even. A UPTA admits at most one
+successful state labelling from \(q_{\mathrm{in}}\) on each input.
+Since the transition relation is a set, a repeated row gives no
+additional choice.
+
+Since acceptance on a branch depends only on its tail and a
+branch meets an antichain at most once, we can replace entire
+subtrees simultaneously.
 
 \begin{lemma}[Grafting]\label{lem:grafting}
 In any parity tree automaton, replacing cones at an antichain of
@@ -193,141 +267,163 @@ preserves the language and makes every retained state unambiguous
 on all inputs.
 \end{lemma}
 \begin{proof}
-Keep a successful run outside the cones. At each replacement the
-entering state belongs to the new profile, so attach a successful
-run from that state. A branch either misses the antichain or
-enters one cone and has an accepting tail. This works in both
-directions, also for an infinite antichain.
+Given a successful run on the original tree, we retain it outside
+the cones. At each hole the entering state belongs to the profile
+of the replacement, so there is a successful run to graft at that
+hole. Each branch either misses the antichain or has a tail in one
+of the grafted runs. The same argument in the reverse direction
+gives equality of profiles, even for an infinite antichain.
 
-For each retained state \(q\), fix one occurrence in an initial
-success. Any successful run from \(q\) on any tree can be inserted
-there, changing the input cone as well. Thus all its states are
-retained, and two different successes on the same cone would
-contradict initial unambiguity.
+For each retained state \(q\) there is an accepting run from the
+initial state in which it occurs. At this occurrence we can insert
+any tree together with a successful run from \(q\) on that tree.
+All states of the inserted run are therefore retained. Two distinct
+successful runs on the same inserted tree would yield two distinct
+accepting runs from the initial state on the same input.
 \end{proof}
 
-For a letter \(a\) and child profiles \(x,y\), put
+For a letter \(a\) and child profiles \(x,y\), the parent profile is
 \begin{equation}\label{eq:parent}
  f_a(x,y)=\{q:\text{some }(q,a,l,r)\in\Delta
                          \text{ has } l\in x,\ r\in y\}.
 \end{equation}
-This is the parent profile, by taking a row and grafting two
-successful runs. When every state is unambiguous and \(x,y\) are
-realizable, the witnessing row for each \(q\in f_a(x,y)\) is
-unique. Two distinct rows would extend on the very same pair of
-trees to distinct successes from \(q\).
+Indeed, a row witnessing membership extends to an accepting run by
+grafting successful runs on the two children. Conversely, the root
+row of any accepting run witnesses membership. If every state is
+unambiguous and \(x,y\) are realizable, then for each
+\(q\in f_a(x,y)\) this row is unique. Two distinct rows would
+extend on the same pair of realizing trees to distinct accepting
+runs from \(q\).
 
-\paragraph{Decision primitives.}
+\paragraph{Effective tests on trees and words.}
 We use the effective correspondence between monadic second-order
-logic (MSO) on the binary tree and regular tree languages, and the
-decidability of emptiness~\cite{Rabin}. In MSO a run is a partition
-of nodes into state predicates. Along a quantified branch, infinite
-occurrence of a priority means that beyond each node some later
-node has that priority. This expresses success and its negation,
-also from a designated node. Thus one can test exact profiles,
-the occurrence of a state in an initial success, inclusion, and the
-existence of two distinct initial successes on one input.
+logic (MSO) on the binary tree and regular tree languages, together
+with decidability of emptiness~\cite{Rabin}. In MSO a run is a
+partition of the nodes into state predicates. A priority occurs
+infinitely often on a quantified branch if beyond each node some
+later node has that priority. This expresses acceptance and its
+negation, also for a run starting at a designated node. In
+particular we can test exact profiles, language inclusion,
+occurrence of a state in an accepting run from the initial state
+and existence of two distinct such runs on a common input.
 
-In the nonemptiness game, one player chooses a letter and a row and
-the other chooses a child. A missing move loses. Winning strategies
-for the first player unfold to successful runs on some tree, and
-successful runs give winning strategies by remembering the input
-address. Positional determinacy of parity games~\cite{Zielonka}
-therefore gives a regular witness when the language is nonempty.
-For membership on a fixed regular tree one includes its generator
-vertex in the game and fixes the letter there. These finite games
-are effective, for example by enumerating positional strategies and
-checking the reachable cycles. Missing moves can be completed with
-losing sinks.
+We shall also need regular witnesses. In the nonemptiness game,
+one player chooses a letter and a row and the other chooses a
+child. A player unable to move loses. A winning strategy for the
+first player unfolds to a successful run on some tree. Conversely,
+a successful run gives a winning strategy that remembers the input
+address. By positional determinacy of parity games~\cite{Zielonka},
+a nonempty language therefore contains a regular tree. For membership
+on a fixed regular tree the game also records the current generator
+vertex, which determines the letter. Both games are finite and can
+be solved, for instance, by enumerating positional strategies and
+checking the reachable cycles, with losing sinks for missing moves.
 
-We use effective Boolean operations, letter projection and
-determinization for regular infinite-word languages~\cite{Piterman}.
-For clarity, a nondeterministic parity word test can guess an even
-recurrent maximum and a point after which it is never exceeded,
-then require infinitely many visits to that priority by a B\"uchi
-test. Determinization gives a deterministic parity test. Complement
-then changes the parity of every priority. Union and projection
-allow nondeterministic choices, and intersection follows by
-complement and union. This also supplies a deterministic monitor
-for a Boolean combination of path conditions.
+For regular languages of infinite words we use effective Boolean
+operations, letter projection and determinization~\cite{Piterman}.
+A nondeterministic parity word automaton can be simulated by a
+B\"uchi automaton that guesses an even recurrent maximum and a
+position beyond which no larger priority occurs, and checks that
+the guessed priority recurs infinitely often. After determinization
+and completion if necessary, adding one to every priority complements
+the language, since it reverses parity and preserves order. Union
+and projection use nondeterministic choice, and intersection follows
+by complementation and union. In particular, a Boolean combination
+of path conditions admits a deterministic parity word monitor.
 
 
 \section{Fixed points and products along closed walks}\label{sec:monoid}
 
-Let \(M\) be a transformation monoid on a finite nonempty set \(X\).
-Products act in function order, so \(gh(x)=g(h(x))\), and
-\(\rank(g)=|g(X)|\). Throughout this section we suppose that
+Along a branch, fixing the subtree on one side leaves a unary
+operation on the profile of the continuing child. A finite segment
+of the branch thus acts by a product of transformations, read from
+the bottom up. If this product is constant, the profile at the top
+is independent of the profile at the bottom. Our aim in this section
+is to find such a segment in a strongly connected graph of possible
+continuations.
+
+We work with a transformation monoid \(M\) on a finite nonempty
+set \(X\). Products act in function order, so \(gh(x)=g(h(x))\),
+and \(\rank(g)=|g(X)|\). Our standing hypothesis is that
 \begin{equation}\label{eq:fix}
   \text{for every }m\in M\text{ there is some }x\in X
                           \text{ with }m(x)=x .
 \end{equation}
-The point may depend on \(m\). For \(a,z\in X\) define a directed
-graph \(D(a,z)\) on \(X\) by putting in all edges
+The fixed point may depend on \(m\). For \(a,z\in X\), the
+directed graph \(D(a,z)\) on \(X\) has edges
 \[
                  m(a)\longrightarrow m(z) \qquad (m\in M).
 \]
-Every element of \(M\) takes edges to edges by left multiplication.
-We allow loops, and walks can repeat vertices and edges. Write
-\(\Reach(x)\) for the set reachable from \(x\) in the graph under
-discussion, including \(x\) itself.
+Left multiplication shows that every member of \(M\) takes edges
+to edges. We allow loops and walks with repeated vertices or
+edges. We write \(\Reach(x)\) for the set of vertices reachable
+from \(x\) in the graph under discussion, including \(x\) itself.
+
+The identity gives an edge from the first point of the pair to
+the second. The next lemma says that, with the first point
+prescribed, we can choose the second so as to preclude any return.
 
 \begin{lemma}[Directed comparison]\label{lem:compare}
 If \(|X|\geq 2\), for each \(a\in X\) there exists \(z\ne a\)
 such that \(a\) is unreachable from \(z\) in \(D(a,z)\).
 \end{lemma}
 \begin{proof}
-Induct on \(|X|\). An equivalence relation is invariant if equivalent
-arguments have equivalent images under every \(m\in M\). If there is
-an invariant equivalence other than equality and the universal
-relation, pass to its classes. Every induced map fixes a class by
-\eqref{eq:fix}. Apply induction to the class of \(a\) and lift the
-resulting other class to any representative \(z\). A return walk
-from \(z\) to \(a\) would project to one on the classes.
+We argue by induction on \(|X|\). An equivalence relation is
+invariant if equivalent points have equivalent images under
+every \(m\in M\). If there is an invariant equivalence other
+than equality and the universal relation, the action on its
+classes still satisfies~\eqref{eq:fix}. By induction, the class
+of \(a\) admits a second class with the required property. Any
+representative \(z\) of that class works, since a return walk
+from \(z\) to \(a\) would project to a return walk on the classes.
 
-We are left with the case of only the two trivial invariant
-equivalences. Suppose the conclusion fails at \(a\). For each
-\(z\ne a\), the identity gives the edge \(a\to z\) and there is a
-walk back. Membership in the same strongly connected component of
-\(D(a,z)\) is invariant by preservation of walks. Because it
-identifies \(a\) and \(z\), it is universal. Thus \(D(a,z)\) is
-strongly connected for every \(z\ne a\).
+We may therefore assume that the only invariant equivalences are
+the two trivial ones. If the conclusion fails at \(a\), then for
+each \(z\ne a\) the edge \(a\to z\) lies on a closed walk.
+The equivalence of belonging to the same strongly connected
+component of \(D(a,z)\) is invariant, since maps preserve walks.
+It identifies \(a\) and \(z\), so it is universal.
+Thus \(D(a,z)\) is strongly connected for every \(z\ne a\).
 
-Let \(r\) be the least rank at least two attained in \(M\), which
-exists because \(\id\in M\). We claim there is a map \(k\) of
-rank \(r\) with \(a\in k(X)\). Take any map \(h\) of rank \(r\)
-and distinct \(u,v\in h(X)\). The undirected graph whose edges
-are \(\{m(u),m(v)\}\) for \(m\in M\) is connected, since its
-connectivity equivalence is invariant and identifies \(u,v\).
-Some nonloop edge is incident with \(a\). For its map \(m\),
-the rank of \(k=mh\) is between two and \(r\), hence equals \(r\),
-and its image contains \(a\).
+We now construct a transitive permutation group on a smallest
+nonsingleton image. We denote by \(r\) the least rank greater
+than one attained in \(M\). It exists since \(\id\in M\).
+We first show that some map \(k\) of rank \(r\) satisfies
+\(a\in k(X)\). For any map \(h\) of rank \(r\) and distinct
+\(u,v\in h(X)\), the undirected graph with edges
+\(\{m(u),m(v)\}\) for \(m\in M\) is connected. Indeed, its
+connectivity relation is invariant and identifies \(u,v\).
+Consequently a nonloop edge is incident with \(a\). For the
+corresponding map \(m\), the rank of \(k=mh\) lies between two
+and \(r\), hence equals \(r\), and its image contains \(a\).
 
-Put \(J=k(X)\) and choose \(z\in J\setminus\{a\}\). Applying
-\(k\) to \(D(a,z)\) gives a strongly connected graph on \(J\).
-For any nonloop edge \(km(a)\to km(z)\) of this image graph,
+We put \(J=k(X)\) and choose \(z\in J\setminus\{a\}\). The image
+under \(k\) of \(D(a,z)\) is a strongly connected graph on \(J\).
+For any nonloop edge \(km(a)\to km(z)\) in this graph,
 \(km(J)\) contains at least two points. It is the image of \(kmk\)
-and is contained in \(J\). Minimality of \(r\) forces \(km(J)=J\).
-In particular \(km\) acts on \(J\) by a permutation.
+and is contained in \(J\). Minimality of \(r\) forces \(km(J)=J\),
+so \(km\) acts on \(J\) by a permutation.
 
-Consider all restrictions to \(J\) of members \(h'\) of \(M\)
-with \(h'(X)\subseteq J\) and \(h'(J)=J\). They form a group
-\(G\) of permutations. The nonloop edges give members, composition
-preserves the two conditions, and positive powers yield the
-identity and inverses. Every such permutation fixes a point of
-\(J\) because a fixed point of \(h'\) belongs to its image.
-Yet every vertex of \(J\) starts a nonloop edge, so each is the
-image of \(a\) under a member of \(G\). The action is transitive.
+The restrictions to \(J\) of all \(h'\) in \(M\) with
+\(h'(X)\subseteq J\) and \(h'(J)=J\) form a permutation group
+\(G\). The nonloop edges supply such maps, composition preserves
+both conditions, and positive powers yield the identity and
+inverses. Every such permutation fixes a point of \(J\), since
+a fixed point of \(h'\) belongs to its image. On the other hand,
+every vertex of \(J\) starts a nonloop edge, so each is the image
+of \(a\) under a member of \(G\). The action is transitive.
 
 This contradicts Jordan's derangement theorem~\cite{Jordan}.
-Indeed, count the pairs \((g,x)\in G\times J\) with \(g(x)=x\).
-Each stabilizer has size \(|G|/|J|\), giving \(|G|\) pairs.
-Counting by permutations gives more than \(|G|\) because every
-element fixes a point and the identity fixes at least two.
+Indeed, the number of pairs \((g,x)\in G\times J\) with \(g(x)=x\)
+can be counted in two ways. Each stabilizer has size \(|G|/|J|\),
+giving \(|G|\) pairs. Counting by permutations gives more than
+\(|G|\) because every element fixes a point and the identity
+fixes at least two.
 \end{proof}
 
-A useful consequence concerns returning an ordered pair to its
-starting value. Call \((p,y)\) \emph{reversible from \((a,z)\)}
-if for some \(t,b\in M\)
+We will use this comparison for pairs that can be mapped back to
+their starting values. A pair \((p,y)\) is \emph{reversible from
+\((a,z)\)} if there exist \(t,b\in M\) such that
 \begin{equation}\label{eq:reverse}
  (t(a),t(z))=(p,y),\qquad (b(p),b(y))=(a,z).
 \end{equation}
@@ -336,10 +432,16 @@ such pair
 \begin{equation}\label{eq:decrease}
               \Reach(y)\subsetneq\Reach(p).
 \end{equation}
-Indeed \(p\to y\) is an edge, and applying \(b\) to a return walk
-would give one from \(z\) to \(a\). Thus the first coordinates
-of reversible pairs cannot cover \(X\), since a point with smallest
-reachable set cannot occur.
+Indeed, \(p\to y\) is an edge, and applying \(b\) to a return walk
+would give a walk from \(z\) to \(a\). In particular the first
+coordinates of reversible pairs cannot cover \(X\). A point with
+a reachable set of minimum size cannot be a first coordinate.
+
+We now return to products along walks. The label on each edge
+maps the value at its head back to the value at its tail. Thus a
+closed walk fixes the value at its base vertex. If no product
+were constant, a return of minimum rank at that vertex would
+supply reversible pairs with every possible first coordinate.
 
 \begin{lemma}[Constant product]\label{lem:constant}
 Let \(K\) be a finite strongly connected directed graph with at
@@ -350,15 +452,17 @@ traversal order, first label outermost. Then some nonempty walk
 has a constant product on \(X\).
 \end{lemma}
 \begin{proof}
-Suppose all nonempty walk products have rank at least two.
-Choose a vertex \(o\), set \(a=\pi(o)\), and minimize rank among
-nonempty \emph{closed walks at \(o\)}. A positive power of a
-minimizing product is idempotent. Indeed, its powers are eventually
-periodic, so an exponent beyond the preperiod divisible by the
-period works. This power is still a nonempty closed-walk product at
-\(o\), and taking powers cannot increase rank. Denote it by \(e\)
-and put \(I=e(X)\). Then \(e(a)=a\), \(e\) fixes \(I\) pointwise,
-and \(|I|\geq 2\).
+We argue by contradiction, assuming that all nonempty walk
+products have rank at least two. For a fixed vertex \(o\) we put
+\(a=\pi(o)\) and minimize rank over nonempty \emph{closed walks
+at \(o\)}. Some positive power of a minimizing product is
+idempotent. Indeed, the powers of the product are eventually
+periodic, so any exponent beyond the preperiod and divisible by
+the period suffices. This power is again the product of a nonempty closed
+walk at \(o\), and taking powers cannot increase rank. Writing
+\(e\) for the resulting idempotent and \(I=e(X)\) for its image,
+we have \(e(a)=a\). Moreover, \(e\) fixes \(I\) pointwise and
+\(|I|\geq 2\).
 
 The maps \(eme\) for \(m\in M\), restricted to \(I\), form a monoid
 on \(I\) with identity \(\restr{e}{I}\). Each fixes a point in \(I\)
@@ -369,17 +473,19 @@ on \(X\). Applying \(e\) to a putative return walk would preserve
 its endpoints and replace each edge by one of the form
 \(eme(a)\to eme(z)\).
 
-Now fix any \(p\in X\), choose \(v\) with \(\pi(v)=p\), and
-take walk products \(s\) from \(o\) to \(v\) and \(t\) from \(v\)
-to \(o\). Empty walks have identity product. We have \(s(p)=a\)
-and \(t(a)=p\). The product
+For an arbitrary \(p\in X\), surjectivity gives a vertex \(v\)
+with \(\pi(v)=p\). By strong connectivity there are walks with
+products \(s\) from \(o\) to \(v\) and \(t\) from \(v\) to \(o\).
+Empty walks have identity product. Thus \(s(p)=a\) and \(t(a)=p\).
+The product
 \[
                             g=e s t e
 \]
 comes from a nonempty closed walk at \(o\). Its image lies in
 \(I\), and by minimality its rank is at least \(|I|\).
 Moreover \(g(I)=g(X)\) since \(ge=g\). Hence \(g\) permutes \(I\).
-Choose \(j\geq 1\) such that \(g^j\) is the identity there. Then
+For some \(j\geq 1\), the power \(g^j\) is the identity there.
+This gives a left inverse on the whole image, since
 \begin{equation}\label{eq:inverse}
  b=g^{j-1}e s\in M,\qquad
  b t(x)=g^{j-1}e s t(x)=g^j(x)=x\quad (x\in I).
@@ -401,52 +507,62 @@ the \emph{coverage condition}. The same left inverse in
 
 \section{Decompositions along periodic spines}\label{sec:spine}
 
-We isolate the common argument for profiles and leaf choice.
-Let \(S\) be a finite nonempty set with a binary operation \(f\).
-A \emph{spine letter} \((d,s)\in\Dir\times S\) specifies a
-continuing child \(d\) and the value \(s\) on the opposite side.
-For a variable value \(x\) in the continuing child define
+A periodic branch has two descriptions. We can build the infinite
+tree and evaluate it, or we can assign values along the branch
+that satisfy the local equations. The two descriptions need not
+agree, since the product around a period may have several fixed
+points. We show that a graph offering a continuation for every
+decomposition admits a walk on which they do agree. The formulation
+applies both to profiles and to the choice of a leaf.
+
+We work with a finite nonempty set \(S\) and a binary operation
+\(f\). A \emph{spine letter} \((d,s)\in\Dir\times S\) specifies
+the direction \(d\) of the continuing child and the value \(s\)
+of the opposite child. For a value \(x\) at the continuing child,
+the parent value is given by
 \[
       u_{0,s}(x)=f(x,s),\qquad u_{1,s}(x)=f(s,x).
 \]
-For any nonempty word \(w=c_0\cdots c_{m-1}\) of spine letters,
-let \(h(w)=u_{c_0}\cdots u_{c_{m-1}}\), writing \(u_{(d,s)}=u_{d,s}\).
-Write \(\operatorname{rot}(w)=c_1\cdots c_{m-1}c_0\).
-Suppose an operation \(\lambda\) assigns each such word a value
-in \(S\) satisfying
+For a nonempty word \(w=c_0\cdots c_{m-1}\) of spine letters, we
+write \(h(w)=u_{c_0}\cdots u_{c_{m-1}}\), where \(u_{(d,s)}=u_{d,s}\),
+and \(\operatorname{rot}(w)=c_1\cdots c_{m-1}c_0\).
+We assume that an operation \(\lambda\) assigns to each such word
+a value in \(S\) satisfying
 \begin{equation}\label{eq:rotate}
  \lambda(w)=u_{c_0}\bigl(\lambda(\operatorname{rot}(w))\bigr).
 \end{equation}
-In the applications \(\lambda(w)\) is computed on the actual
-infinite spine \(w^\omega\) with the stated side values. Iteration
-gives \(h(w)(\lambda(w))=\lambda(w)\). There may be several fixed
-points of \(h(w)\), so a fixed-point equation alone does not
-determine the spine value.
+In our applications \(\lambda(w)\) is the value of the infinite
+spine \(w^\omega\) with the prescribed side values. Iterating
+the rotation equation gives \(h(w)(\lambda(w))=\lambda(w)\).
+We retain the value selected by the infinite tree even when
+\(h(w)\) has other fixed points.
 
-Call a subset closed if it is closed under \(f\) and under all
-\(\lambda(w)\) with side values in the subset. Choose an
-inclusion-minimal nonempty closed subset \(P\) of \(S\).
-Then
+A subset is \emph{closed} if it is closed under \(f\) and contains
+\(\lambda(w)\) for every word with side values in the subset.
+We fix an inclusion-minimal nonempty closed subset \(P\) of \(S\).
+Every value in it admits a binary decomposition, that is,
 \begin{equation}\label{eq:onto}
                               f(P,P)=P .
 \end{equation}
-Indeed \(f(P,P)\) is nonempty and closed under \(f\). It contains
+Indeed, \(f(P,P)\) is nonempty and closed under \(f\). It contains
 the value of every periodic spine over \(P\) by~\eqref{eq:rotate},
-since the rotated value also belongs to \(P\). Minimality gives
-\eqref{eq:onto}. Let \(M\) be the monoid on \(P\) generated by
-the \(u_{d,s}\) with \(s\in P\). It satisfies~\eqref{eq:fix}
-because every nonempty product fixes its spine value.
+since the rotated value also belongs to \(P\). Minimality yields
+\eqref{eq:onto}. The monoid \(M\) on \(P\) generated by the
+\(u_{d,s}\) with \(s\in P\) satisfies~\eqref{eq:fix}, since every
+nonempty product fixes its spine value.
 
-Consider a finite directed graph whose vertices \(v\) carry values
-\(\pi(v)\in P\). For every vertex \(v\) and every decomposition
-\(\pi(v)=f(x_0,x_1)\) over \(P\), require at least one edge
+We now consider a finite directed graph whose vertices \(v\)
+carry values \(\pi(v)\in P\). For every vertex \(v\) and every
+decomposition \(\pi(v)=f(x_0,x_1)\) over \(P\), the graph must
+contain at least one edge
 \begin{equation}\label{eq:edge}
  v\xrightarrow{\ (d,x_{1-d})\ }v'
        \quad\text{with}\quad \pi(v')=x_d,\qquad d\in\Dir .
 \end{equation}
-Use only edges of this form. We keep the letters even when their
-maps coincide. A walk \(v_0,v_1,\ldots\) \emph{realizes} a periodic
-spine \(w^\omega\) if its edge letters spell \(w^\omega\) and
+Only edges of this form are allowed. We distinguish letters even
+when they induce the same map. A walk \(v_0,v_1,\ldots\)
+\emph{realizes} a periodic spine \(w^\omega\) if its edge letters
+spell \(w^\omega\) and
 \begin{equation}\label{eq:realize}
          \pi(v_i)=\lambda(\operatorname{rot}^i(w))
                    \quad\text{for all }i\geq 0.
@@ -458,130 +574,168 @@ decompositions over \(P\) has an infinite walk realizing a periodic
 spine.
 \end{proposition}
 \begin{proof}
-Assume no such walk exists. Every vertex has an outgoing edge
-by~\eqref{eq:onto}. Choose a bottom strongly connected component
-\(K\), that is, one with no outgoing edge to any other component.
-It contains an edge.
+If there is no such walk, we derive two incompatible properties
+of a bottom strongly connected component. Every vertex has an
+outgoing edge by~\eqref{eq:onto}, so any such component \(K\)
+contains an edge and has no edge leading out of it.
 
-\emph{Every value occurs in \(K\).}
-Let \(C=P\setminus\pi(V(K))\). If \(x_0,x_1\in C\), then
-\(f(x_0,x_1)\in C\), since an occurrence in \(K\) would have
-to send an edge in \(K\) to one of the two omitted values.
-For a word \(w\) with sides in \(C\), put
+First, every value occurs in \(K\). To see this, we show that
+the set \(C=P\setminus\pi(V(K))\) of omitted values is closed.
+If \(x_0,x_1\in C\), then \(f(x_0,x_1)\in C\), since an occurrence
+in \(K\) would require an edge in \(K\) to one of the omitted
+values. For a word \(w\) with sides in \(C\), we write
 \(p_i=\lambda(\operatorname{rot}^i(w))\in P\). If \(p_0\) occurred
-in \(K\), apply~\eqref{eq:edge} successively to the decompositions
-of \(p_i\) given by~\eqref{eq:rotate}. At every step the side value
-is omitted, so an edge in \(K\) must follow the prescribed direction
-and arrive at \(p_{i+1}\). This realizes \(w^\omega\). Hence
-\(\lambda(w)\in C\). The set \(C\) is closed and proper, so by
-minimality it is empty.
+in \(K\), we could apply~\eqref{eq:edge} successively to the
+decompositions of \(p_i\) given by~\eqref{eq:rotate}. At each step
+the side value is omitted, so an edge in \(K\) must follow the
+prescribed direction and arrive at \(p_{i+1}\). This would realize
+\(w^\omega\). Hence \(\lambda(w)\in C\). Since \(C\) is closed and
+proper, minimality implies that it is empty.
 
-\emph{No nonempty walk in \(K\) has constant product.}
-Otherwise append a return walk to close it. The product remains
-constant since the appended factors act first. Write \(w\) for the
-letters of the closed walk and \(p_0,\ldots,p_m=p_0\) for its
-vertex values. Each edge map takes the next value to the preceding
-one, so \(h(w)\) is constant with value \(p_0\). Its fixed point
-\(\lambda(w)\) must be \(p_0\). Working backwards from position
-\(m\) by~\eqref{eq:rotate} gives
-\(p_i=\lambda(\operatorname{rot}^i(w))\) throughout the walk.
-Repeating it realizes \(w^\omega\), again a contradiction.
+Second, no nonempty walk in \(K\) has constant product. Indeed,
+we could close such a walk by appending a return walk. The product
+would remain constant because the appended factors act first.
+If \(w\) is the word of the closed walk and \(p_0,\ldots,p_m=p_0\)
+are its vertex values, each edge map takes the next value to the
+preceding one. Thus \(h(w)\) is constant with value \(p_0\), and
+its fixed point \(\lambda(w)\) must equal \(p_0\). Working
+backwards from position \(m\) using~\eqref{eq:rotate} now gives
+\(p_i=\lambda(\operatorname{rot}^i(w))\) at every position.
+Repeating the walk realizes \(w^\omega\), again a contradiction.
 
-The first assertion makes \(\pi\) onto on \(K\), and every edge has
-the compatibility required in Lemma~\ref{lem:constant}. That lemma
-contradicts the second assertion.
+By the first assertion \(\pi\) is onto on \(K\). Since each edge
+has the compatibility required in Lemma~\ref{lem:constant}, that
+lemma contradicts the second assertion.
 \end{proof}
 
 \section{Erasing marks in an unambiguous automaton}\label{sec:erasure}
 
-Fix a bit-labelled UPTA \(\B\) in which every state is unambiguous.
-Abbreviate \(\Prof_{\B}\) to \(\Prof\) and \(f_0\) of~\eqref{eq:parent}
-to \(f\). For a word \(w\) with realizable side profiles, make a
-tree with a zero-labelled spine, repeating the directions and
-placing a tree of the indicated profile at each side. Define
-\(\lambda(w)\) to be its root profile. The side cones form an
-antichain, so Lemma~\ref{lem:grafting} makes this independent of the
-realizations. Removing the first spine node proves~\eqref{eq:rotate}.
+Our aim is to build a regular tree on which erasing every mark
+preserves acceptance from all successful states at once. We start
+with the fully marked tree. Adding a zero root above two trees
+and forming a periodic zero spine both preserve countability of
+the set of all-zero branches. These two operations give precisely
+the closure properties used in the preceding section.
 
-Start with \(S_0=\{\Prof(O)\}\), and for \(j\geq 0\) set
+Throughout this section \(\B\) is a bit-labelled UPTA in which
+every state is unambiguous. We abbreviate \(\Prof_{\B}\) to
+\(\Prof\) and \(f_0\) of~\eqref{eq:parent} to \(f\).
+A word \(w\) with realizable side profiles describes a tree with
+a zero-labelled spine along which the directions and side profiles
+repeat periodically. We denote its root profile by \(\lambda(w)\).
+The side cones form an antichain, so Lemma~\ref{lem:grafting}
+makes the profile independent of the particular realizations.
+Removing the first spine node gives~\eqref{eq:rotate}.
+
+The construction starts with \(S_0=\{\Prof(O)\}\) and proceeds
+in rounds. For \(j\geq 0\) we put
 \begin{equation}\label{eq:round}
  S_{j+1}=S_j\ \cup\ f(S_j,S_j)\
               \cup\ \{\lambda(w):w\in(\Dir\times S_j)^+\}.
 \end{equation}
-Here \(+\) denotes nonempty finite words. This increasing sequence
-of sets of profiles stabilizes. Write \(S\) for its final value.
-Each profile introduced has a regular representative in \(\Thin\).
-A binary combination adds a zero root over two representatives.
-For a periodic spine use a finite cycle and attach existing
-representatives at the sides. Any all-zero branch either stays
-on that spine or enters one of countably many side cones. This
-proves the assertion by induction. Take \(P\subseteq S\) minimal
-nonempty closed as in Section~\ref{sec:spine}.
+Here \(+\) denotes nonempty finite words. The sequence is increasing
+and stabilizes, since there are only finitely many profiles.
+We denote its final value by \(S\). Each profile introduced has a
+regular representative in \(\Thin\). For a binary combination a
+new zero root joins two earlier representatives. For a periodic
+spine a finite cycle carries the earlier representatives on its
+sides. An all-zero branch either stays on the spine or enters one
+of countably many side cones, which proves the assertion by
+induction. We fix a minimal nonempty closed \(P\subseteq S\)
+as in Section~\ref{sec:spine}.
+
+The game on zero transitions comes from Carayol, L\"oding,
+Niwi\'nski and Walukiewicz~\cite[\S4, Lemma~4.1]{CLNW}.
+For an automaton rejecting \(Z\), their positional strategy
+traces a path to a mark in each accepting run. A UPTA for the
+upper endpoint would therefore give an MSO choice function on
+all nonempty sets of nodes, yielding the contradiction
+in~\cite[Theorem~4.1]{CLNW}.
+Skrzypczak~\cite[p.~140:2]{Skrzypczak18} recalls this example.
+
+We apply the strategy at any state losing on \(Z\). If such a
+state belonged to a profile in \(P\), then for every decomposition
+within this family the strategy would select a child whose
+profile again contains a losing state. Proposition~\ref{prop:spine}
+would force the strategy to follow a periodic zero spine forever
+in a successful run.
 
 \begin{lemma}\label{lem:inclusion}
 Every \(p\in P\) satisfies \(p\subseteq\Prof(Z)\).
 \end{lemma}
 \begin{proof}
-Call \(q\) essential if \(q\notin\Prof(Z)\). In the membership
-game for \(Z\), Automaton at \(q\) offers a row \((q,0,l,r)\)
-and Pathfinder chooses one of its two children. The priorities
-are those of the successive states, and a missing row loses for
-Automaton. By positional determinacy Pathfinder has a single
-positional strategy \(\sigma\) winning from all essential states.
-After any offered row there, its chosen state is essential, for
-otherwise Automaton could win from that child. Every infinite play
-from such a state following \(\sigma\) has odd recurrent maximum.
+A state \(q\) is \emph{essential} if \(q\notin\Prof(Z)\).
+In the membership game for \(Z\), Automaton at \(q\) offers a
+row \((q,0,l,r)\) and Pathfinder chooses one of its two children.
+The priorities are those of the successive states. Automaton loses
+if no row is available. Positional determinacy gives Pathfinder a
+single positional strategy \(\sigma\) winning from all essential
+states. After any row offered at an essential state, the chosen
+child state is again essential, since otherwise Automaton could
+win from that child. Every infinite play from such a state
+following \(\sigma\) has odd recurrent maximum.
 
-Make a graph with vertices \((p,q)\) for \(p\in P\) and essential
-\(q\in p\), and with \(\pi(p,q)=p\). For each decomposition
-\(p=f(x_0,x_1)\), take the unique successful row
-\((q,0,q_0,q_1)\) with \(q_i\in x_i\). The uniqueness follows
-from~\eqref{eq:parent} and statewise unambiguity. If \(\sigma\)
-chooses \(d\) on this row, include the edge
+The vertices of our graph are the pairs \((p,q)\) with \(p\in P\)
+and \(q\in p\) essential, and \(\pi(p,q)=p\).
+For each decomposition \(p=f(x_0,x_1)\) over \(P\) there is a
+unique row \((q,0,q_0,q_1)\) with \(q_i\in x_i\), by
+\eqref{eq:parent} and statewise unambiguity. If \(\sigma\)
+chooses \(d\) on this row, the corresponding edge is
 \[
  (p,q)\xrightarrow{\ (d,x_{1-d})\ }(x_d,q_d).
 \]
-Thus the graph meets~\eqref{eq:edge}.
+Essentiality of the chosen child makes the endpoint a vertex,
+so the graph satisfies~\eqref{eq:edge}.
 
-If it is nonempty, Proposition~\ref{prop:spine} gives a walk
-realizing some \(w^\omega\). Form the corresponding actual tree.
-At each spine position its profile is the indicated vertex profile
-by~\eqref{eq:realize}. The starting state therefore has a successful
-run there. At the first node the two actual child profiles force
-the row used to make the first edge. Its chosen child has the state
-of the next vertex. Induction makes this run follow the entire walk
-along the spine under \(\sigma\). This is an infinite play on zero
-letters with odd recurrent maximum, contradicting success on that
-branch. The graph is empty, as claimed.
+If the graph is nonempty, Proposition~\ref{prop:spine} gives a
+walk realizing some \(w^\omega\). In the tree obtained by
+realizing the side profiles, the profile at each spine position
+is the corresponding vertex profile by~\eqref{eq:realize}.
+In particular there is a successful run from the starting state.
+At the first node the two actual child profiles force this run
+to use the row that defined the first edge. The child selected
+by the strategy therefore carries the state of the next vertex.
+By induction, the states of the run along the spine form a play
+on zero letters consistent with \(\sigma\). Its recurrent maximum
+is odd, contradicting acceptance on this branch. Thus the graph
+is empty.
 \end{proof}
 
-This proves the profile inclusion in Theorem~\ref{thm:erasure} for
-a representative of any member of \(P\), even if \(P\) happens to
-consist of the empty profile. Next we compute a representative
-without having to find \(P\).
+The profile inclusion in Theorem~\ref{thm:erasure} now holds
+for any representative of a member of \(P\), even when \(P\) consists
+only of the empty profile. To compute a witness it suffices to
+recognize the inclusion as soon as it holds. We need never
+identify \(P\) itself.
 
 
 \section{Computing witnesses and bounding their rank}\label{sec:compute}
 
+Each round ranges over periods of arbitrary length. We first show
+how to replace this infinite family by finitely many relations.
+The number of rounds will then bound the rank of the witness.
+
 \subsection{Finite summaries of periods}
 
-The profiles of \(O\) and \(Z\) are obtained by the one-vertex
-membership games. In a round of~\eqref{eq:round}, every letter
-\((d,s)\) with \(s\in S_j\) gives a relation
+One-vertex membership games give the profiles of \(O\) and \(Z\).
+To evaluate a periodic spine we need to know which states can
+occur at consecutive period boundaries and the largest priority
+seen during each traversal. In a round of~\eqref{eq:round}, each letter
+\((d,s)\) with \(s\in S_j\) gives the relation
 \[
  R_{d,s}=\{(q,\Omega(q),q_d):
                  (q,0,q_0,q_1)\in\Delta,\ q_{1-d}\in s\}.
 \]
-For relations \(R,U\subseteq Q\times\Omega(Q)\times Q\) define
+For relations \(R,U\subseteq Q\times\Omega(Q)\times Q\) we set
 \[
  R\cdot U=\{(q,\max(i,k),r):
      \text{some }p\text{ satisfies }(q,i,p)\in R,\ (p,k,r)\in U\}.
 \]
-A product \(R_w\) describes exactly the possible traversals of
-one finite segment with successful side runs. It records the
-maximum priority including the entering state and excluding the
-state just beyond the segment. This follows by joining traversals
-at their common state, and also proves associativity.
+The product \(R_w\) describes precisely the traversals of the
+segment with successful side runs. Each triple records the two
+boundary states and the maximum priority attained from the
+entering state up to, but excluding, the next boundary state.
+Joining traversals at a common state proves this interpretation
+and associativity of the product.
 
 \begin{lemma}\label{lem:period}
 Regard every \((q,i,r)\in R_w\) as an edge \(q\to r\) labelled
@@ -589,67 +743,82 @@ Regard every \((q,i,r)\in R_w\) as an edge \(q\to r\) labelled
 which some nonempty closed walk of even maximum label is reachable.
 \end{lemma}
 \begin{proof}
-Cut a successful run along the spine at the period boundaries.
-The resulting infinite walk has even recurrent maximum, because
-the blocks have fixed finite length and the labels are their
-maxima. Beyond the last label exceeding this recurrent maximum,
-choose two occurrences of the same edge carrying that maximum.
-The segment beginning at the first occurrence and stopping just
-before the second is as required.
+A successful run induces a walk by restriction to the period
+boundaries along the spine. Since all blocks have the same
+finite length and their labels are their maxima, the recurrent
+maximum of the walk is even. On a tail where no larger label
+occurs, some edge carrying this maximum appears infinitely often.
+The segment from one occurrence up to, but excluding, the next
+is the required closed walk.
 
-Conversely, traverse a path to the closed walk and repeat the
-walk forever. Realize each edge by a segment, attaching successful
-runs in the side cones. The spine has even recurrent maximum and
-every other branch enters a successful side run.
+Conversely, a path to such a closed walk followed by infinitely
+many repetitions of it has even recurrent maximum. Each edge
+admits a realizing segment with successful side runs. Joining
+these segments gives a successful run, since every branch other
+than the spine eventually enters a side cone.
 \end{proof}
 
-Begin with the letter relations and repeatedly append single letters,
-keeping one word for each distinct product. There are at most
-\(2^{|Q|^2|\Omega(Q)|}\) relations. Equal products remain equal
-after extension and have the same periodic profile by
-Lemma~\ref{lem:period}. For a concrete reachability test, an edge
-\(q\xrightarrow{i}r\) of even label can serve as a maximum if \(r\)
-reaches \(q\) using only labels at most \(i\). Take unrestricted
-backward reachability from the sources of all such edges.
-Consequently a whole round of~\eqref{eq:round} is effective.
-For each new profile store a generator, using its first binary
-construction or a stored period and the preceding round's side
-generators. Stop when some recorded profile is included in
-\(\Prof(Z)\). Lemma~\ref{lem:inclusion} ensures success by
-stabilization.
+Starting with the letter relations, we close under appending a
+single letter and retain one word for each distinct product.
+There are at most \(2^{|Q|^2|\Omega(Q)|}\) relations. Equal products
+remain equal after extension and have the same periodic profile
+by Lemma~\ref{lem:period}. For the reachability test, an edge
+\(q\xrightarrow{i}r\) of even label can serve as the maximum
+on a closed walk exactly when \(r\) reaches \(q\) using only
+labels at most \(i\). The desired profile consists of all states
+that can reach the source of some such edge without any restriction
+on the labels along the way.
 
-\subsection{Derivatives}
+Thus each round of~\eqref{eq:round} is effective. For each new
+profile the algorithm stores a generator obtained from its first
+binary construction or from a stored period with side generators
+from the preceding round. It stops as soon as a recorded profile
+is included in \(\Prof(Z)\). By Lemma~\ref{lem:inclusion} this
+happens no later than stabilization.
 
-Write \(F^{(0)}=F\) and \(F^{(j+1)}\) for the nonisolated points
-of \(F^{(j)}\). For a clopen cylinder \(U\subseteq\Dir^\omega\),
-\((F\cap U)^{(j)}=F^{(j)}\cap U\), by induction using that
-isolation can be tested within \(U\). Prefixing gives a
-homeomorphism onto a cylinder.
+\subsection{The rank of the witness}
+
+The two operations in a round differ in their effect on the
+zero-branch set. A binary combination separates the two sets
+into disjoint cylinders. On a periodic spine, branches leaving
+at later and later positions can also accumulate at the spine
+itself.
+
+We write \(F^{(0)}=F\) and denote by \(F^{(j+1)}\) the set of
+nonisolated points of \(F^{(j)}\). For a clopen cylinder
+\(U\subseteq\Dir^\omega\) we have
+\((F\cap U)^{(j)}=F^{(j)}\cap U\) by induction, since isolation
+can be tested within \(U\). Prefixing is a homeomorphism onto a
+cylinder.
 
 \begin{proof}[Completion of the proof of Theorem~\ref{thm:erasure}]
-The representative at round zero is \(O\), with empty zero-branch
-set. Assume the representatives available at round \(j\) have
-rank at most \(j\). A binary combination preserves this bound by
-the two clopen child cylinders. For a periodic spine, after \(j\)
-derivatives no point remains in any side cylinder. At most the
-spine itself remains, and one further derivative removes it.
+The representative at round zero is \(O\), whose zero-branch
+set is empty. If the representatives at round \(j\) have rank
+at most \(j\), a binary combination preserves that bound by the
+calculation for the two child cylinders. For a periodic spine,
+after \(j\) derivatives no point remains in any side cylinder.
+At most the spine itself remains, and one further derivative
+removes it.
 Thus a profile first introduced at round \(j\) has a recorded
 representative of rank at most \(j\).
 
-There are at most \(2^n\) profiles and the initial set has size
-one. Each strict round adds at least one profile, so the witness
-is found by round \(2^n-1\). For a general UPTA rejecting \(Z\)
-with nonempty language, trim it by Lemma~\ref{lem:grafting} and
-apply the result to the retained states. The initial state rejects
-the witness, and trimming cannot increase the bound. If the
-language is empty, \(O\) already suffices for rejection.
+There are at most \(2^n\) profiles. We start with one and gain at
+least one in every strict round, so the algorithm finds a witness
+by round \(2^n-1\). For a general UPTA rejecting \(Z\) with
+nonempty language, Lemma~\ref{lem:grafting} allows us to trim
+the automaton and apply the result to the retained states.
+The initial state rejects the witness, and trimming cannot
+increase the bound. If the language is empty, \(O\) itself
+suffices for rejection.
 \end{proof}
 
-\subsection{Why a uniform finite rank would fail}\label{sec:rights}
+\subsection{Dependence on the number of states}\label{sec:rights}
 
-For \(k\geq 0\), let \(L_k\) consist of trees with a mark at an
-address containing at most \(k\) right steps. This language
-illustrates a limitation on possible improvements of the bound.
+Can a fixed finite rank suffice for all automata? For \(k\geq 0\)
+we denote by \(L_k\) the language of trees having a mark at an
+address with at most \(k\) right steps. Rejection forces a whole
+closed set of branches to be free of marks. Its rank grows with
+the number of right steps allowed.
 
 \begin{proposition}\label{prop:budget}
 A UPTA with \(2k+2\) states recognizes \(L_k\). It rejects \(Z\),
@@ -658,32 +827,38 @@ and every tree \(t\) it rejects satisfies
 with zero-branch rank exactly \(k+1\).
 \end{proposition}
 \begin{proof}
-Use search states \(s_0,\ldots,s_k\) of priority one, absence
-states \(b_0,\ldots,b_{k-1}\) and a universal state \(u\) of
-priority zero, with \(s_k\) initial. Set \(b_{-1}=u\) as an alias.
-The state \(u\) sends \(u\) to both children on both letters.
-An absence state \(b_j\) has only the row on zero sending
-\((b_j,b_{j-1})\). Thus it checks deterministically that no mark
-can be reached with at most \(j\) right steps.
-On a mark every \(s_j\) sends \((u,u)\). On zero its choices are
+At a zero node the search gives precedence to the right subtree
+if a mark is reachable within budget by taking a right step there.
+A search continuing to the left must certify that no such mark
+exists.
+
+The search states \(s_0,\ldots,s_k\) have priority one. The absence
+states \(b_0,\ldots,b_{k-1}\) and the universal state \(u\) have
+priority zero. The initial state is \(s_k\), and we write
+\(b_{-1}=u\). State \(u\) sends \(u\) to both children on both
+letters. An absence state \(b_j\) has just one row, on zero, sending
+\((b_j,b_{j-1})\). It checks deterministically that no mark can
+be reached with at most \(j\) right steps. On a mark every \(s_j\)
+sends \((u,u)\). On zero its choices are
 \[
          (s_j,b_{j-1})\qquad\text{and, if }j>0,\qquad (u,s_{j-1}).
 \]
-An infinite search fails by priority one. A successful search
-therefore reaches a mark within budget. Conversely, for \(j=0\)
-search along the leftmost branch. For \(j>0\) follow that branch
-up to the first mark or the first zero node whose right subtree
-contains a mark within budget \(j-1\). Such an event occurs if
-a mark is reachable within budget \(j\), by considering the first
-right step on a witnessing address. At earlier nodes the absence
-checks succeed, and at the event one accepts immediately or
-uses induction in the right subtree. The two choices are disjoint
-by the absence check. This construction gives a unique successful
-run whenever one exists.
+An infinite search fails by priority one, so a successful search
+reaches a mark within budget. Conversely, when \(j=0\) the search
+can only follow the leftmost branch. For \(j>0\) it follows that
+branch up to the first mark or the first zero node whose right
+subtree contains a mark within budget \(j-1\), whichever comes
+first. If a mark is reachable within budget \(j\), its address
+either stays on the leftmost branch or has a first right step,
+so one of these events occurs. At earlier nodes the absence
+checks succeed. At the event the automaton either accepts
+immediately or continues by induction in the right subtree.
+The absence check makes the two choices disjoint, giving a
+unique successful run whenever one exists.
 
-Let \(F_k\) consist of binary sequences with at most \(k\) right
-steps. It is closed, and its isolated points are exactly those
-with \(k\) such steps. Thus \(F_0\) is a singleton and for \(k>0\)
+The set \(F_k\) of binary sequences with at most \(k\) right steps
+is closed. Its isolated points are precisely the sequences with
+\(k\) such steps. Thus \(F_0\) is a singleton and for \(k>0\)
 the first derivative of \(F_k\) is \(F_{k-1}\). Rejection implies
 \(F_k\subseteq B_0(t)\), so monotonicity of derivatives proves
 the lower bound. Marking precisely the addresses with more than
@@ -698,34 +873,41 @@ rank on the number of states.
 
 \section{Borel separation and the accepting-run relation}\label{sec:topology}
 
-Equip the tree and run spaces with their product topologies over
-finite discrete alphabets. The open language
+Unambiguity is a restriction on the sections of the accepting-run
+relation. It is natural to ask whether the separation theorem
+follows from a projection theorem for such relations. We give the
+tree and run spaces their product topologies over finite discrete
+alphabets. The open language
 \[
     \bigcup_{v\in\Dir^*}\{t:t(v)=1\}
                   =\Trees_{\Dir}\setminus\{Z\}
 \]
-separates \(\Thin\) from \(\{Z\}\). Thus the nonseparation in
-Theorem~\ref{thm:erasure} is specific to unambiguous automata.
-There are two distinct pitfalls in trying to derive it from
-descriptive set theory.
+separates \(\Thin\) from \(\{Z\}\). The obstruction in
+Theorem~\ref{thm:erasure} is therefore specific to unambiguous
+automata. Two examples explain why neither countability of the
+sections nor boundedness of ranks yields this obstruction.
 
-\paragraph{Even a deterministic run can have a non-Borel success test.}
+\paragraph{Borel projection and uniqueness of runs.}
 The Lusin--Novikov theorem gives Borel projection for a Borel
 relation with countable sections on standard Borel spaces
-\cite[Section~18]{Kechris}. In our setting uniqueness controls
-the sections, while the test of success quantifies over all
-branches. For example, let \(L_{\mathrm{fin}}\) require every
-branch to see just finitely many marks. Use states \(0,1\) with
-their own numbers as priorities, start in \(0\), and send the
-current input bit to both children. The one-step delay preserves
-recurrent priorities. The unique run \(r(t)\) varies continuously
-with \(t\).
+\cite[Section~18]{Kechris}. Unambiguity bounds the size of each
+section, but acceptance still quantifies over all branches.
+Even a deterministic automaton can have a non-Borel accepting-run
+relation.
 
-Let \(S\subseteq\mathbb{N}^{<\omega}\) range over prefix-closed
-trees on the naturals, with the subspace topology on their
-characteristic functions. The set \(\WF\) of those with no
-infinite branch is non-Borel~\cite[Section~27]{Kechris}.
-Define \(t_S(v)=1\) exactly when
+For example, \(L_{\mathrm{fin}}\) consists of trees on which
+every branch sees only finitely many marks. A deterministic
+automaton for this language has states \(0,1\) with their own
+numbers as priorities. It starts in \(0\) and sends the current
+input bit to both children. The one-step delay preserves recurrent
+priorities, and the unique run \(r(t)\) varies continuously with \(t\).
+
+We reduce well-foundedness to this language. The prefix-closed
+trees \(S\subseteq\mathbb{N}^{<\omega}\) on the naturals carry
+the subspace topology on their characteristic functions. The set
+\(\WF\) of those with no infinite branch is
+non-Borel~\cite[Section~27]{Kechris}. Our coding puts
+\(t_S(v)=1\) exactly when
 \[
    v=0^{i_1}1\,0^{i_2}1\cdots 0^{i_m}1,\qquad
              m\geq 1,\quad (i_1,\ldots,i_m)\in S .
@@ -739,79 +921,88 @@ prefixes belong to \(S\), by prefix closure. Hence
 This is a continuous reduction, so \(L_{\mathrm{fin}}\) is
 non-Borel. Its accepting-run relation must be non-Borel as well,
 since its preimage under \(t\mapsto(t,r(t))\) is
-\(L_{\mathrm{fin}}\). See also the topological analysis of
-deterministic tree languages in~\cite{NWGap}.
+\(L_{\mathrm{fin}}\). The topological analysis
+in~\cite{NWGap} treats deterministic tree languages more generally.
 
-\paragraph{The direction of containment matters.}
-One can also reduce \(\WF\) to \(\Thin\) itself. Parse a binary
-address from the left into blocks \(0^i1b\), with \(b\) an
-arbitrary bit, ignoring an incomplete final block. Label the
-address zero if each nonempty prefix of the sequence of completed
-indices belongs to \(S\), and one otherwise. This coding is
-continuous. If \(S\) has an infinite branch, the independent
-choices of the bits \(b\) along it give uncountably many all-zero
-branches. If \(S\) is well founded, an all-zero branch can complete
-only finitely many blocks and must eventually be all zeros in
-its directions. There are only countably many such branches.
-Thus \(\Thin\) is non-Borel and cannot be separated from its
-\emph{whole complement} by a Borel set. For the singleton
-\(\{Z\}\), however, a separator may include trees outside \(\Thin\).
-Analytic boundedness for a coanalytic rank controls analytic
-\emph{subsets} of the rank's domain~\cite[Section~35]{Kechris}.
-It gives no bound of this kind on a language required to contain
-that domain. The uniqueness used in Lemma~\ref{lem:inclusion}
-is the local uniqueness of a row on realizable child profiles.
+\paragraph{Boundedness and the direction of inclusion.}
+A second coding reduces \(\WF\) to \(\Thin\) itself. This time
+each index in a binary address occupies a block \(0^i1b\), with
+\(b\) an arbitrary bit. We read blocks from the left, ignoring
+an incomplete final block. An address receives label zero if each
+nonempty prefix of the sequence of completed indices belongs to
+\(S\), and one otherwise. This coding is continuous. If \(S\)
+has an infinite branch, the independent choices of the bits \(b\)
+along it give uncountably many all-zero branches. If \(S\) is
+well founded, an all-zero branch can complete only finitely many
+blocks, so its directions are eventually all zeros. There are
+only countably many such branches.
 
+Thus \(\Thin\) is non-Borel and admits no Borel separator from
+its \emph{whole complement}. For separation from the singleton
+\(\{Z\}\), however, the separator may contain trees outside
+\(\Thin\). Analytic boundedness for a coanalytic rank controls
+analytic \emph{subsets} of the rank's domain~\cite[Section~35]{Kechris}.
+It gives no such bound for a language required to contain that
+domain. The proof of Lemma~\ref{lem:inclusion} instead uses the
+uniqueness of the row for a given state and pair of realizable
+child profiles.
 
 \section{Choosing a leaf on a thin tree}\label{sec:choice}
 
-We give a direct proof of Corollary~\ref{cor:choice}. It uses the
-same realization proposition and requires no assumption about the
-number of accepting runs of an automaton for a formula.
+For Corollary~\ref{cor:choice}, the object that must be unique
+is the selected leaf. An automaton recognizing the formula may
+have many accepting runs on the same flagged tree. We show that
+uniqueness of the leaf alone determines which child must contain
+it. A periodic spine will then force the leaf to lie at arbitrarily
+large depth.
 
 \begin{proof}[Proof of Corollary~\ref{cor:choice}]
-Suppose \(\varphi(x)\) selects exactly one leaf of every thin
-ranked binary tree. Encode a ranked tree by a full infinite tree
-with symbols for binary nodes, leaves, and padding below leaves.
-The active nodes and the condition of correct padding are
-MSO-definable. Restrict the quantifiers of \(\varphi\) to the
-active tree and use a flag on one leaf for the free variable.
-By the MSO correspondence, take a parity automaton \(\A\)
-recognizing correctly encoded trees with one flagged leaf
-satisfying \(\varphi\).
+We argue by contradiction. If \(\varphi(x)\) selects exactly one
+leaf of every thin ranked binary tree, we can recognize the
+selection by flagging a leaf. We encode a ranked tree by a full
+infinite tree with symbols for binary nodes, leaves and padding
+below leaves. The active nodes and correctness of the padding
+are MSO-definable. Relativizing the quantifiers of \(\varphi\)
+to the active tree and using the flag for the free variable
+gives, by the MSO correspondence, a parity automaton \(\A\)
+recognizing precisely the correct encodings with one flag,
+placed on a leaf satisfying \(\varphi\).
 
-For an unflagged ranked tree \(t\), record a pair
-\(p(t)=(H_0(t),H_1(t))\) of sets of states. The first is the
-profile on the unflagged input, and \(q\in H_1(t)\) means that
-some single leaf of \(t\), when flagged, gives a success from
-\(q\). Both sets refer to the same automaton \(\A\).
-If \(F\) is the profile operation for an unflagged binary node,
-the parent record for \(x=(x^0,x^1)\) and \(y=(y^0,y^1)\) is
+With each unflagged ranked tree \(t\) we associate a record
+\(p(t)=(H_0(t),H_1(t))\) consisting of two sets of states.
+The first is the profile on the unflagged input, while
+\(q\in H_1(t)\) means that flagging some single leaf of \(t\)
+permits acceptance from \(q\). Both sets refer to the same
+automaton \(\A\). If \(F\) is the profile operation for an
+unflagged binary node, the parent record for \(x=(x^0,x^1)\)
+and \(y=(y^0,y^1)\) is
 \begin{equation}\label{eq:record}
  f(x,y)=\bigl(F(x^0,y^0),\ F(x^1,y^0)\cup F(x^0,y^1)\bigr).
 \end{equation}
-Indeed the flagged leaf lies in exactly one child.
+The two terms of the union distinguish which child contains the
+flagged leaf.
 
 The record of an infinite binary spine depends only on its
-directions and side records. For \(H_0\) use grafting. For \(H_1\),
-a witnessing leaf lies in a particular side cone. Its replacement
-has some witnessing leaf for the same entering state, while all
-other cones can be replaced using \(H_0\). The argument works in
-both directions. Thus periodic spines have well-defined record
-values satisfying~\eqref{eq:rotate}. Close the record of a single
-leaf under~\eqref{eq:record} and these periodic spines, and take
-a minimal nonempty closed set \(P\). All its records have thin
-realizations, since a spine adds at most one infinite branch to
-the countable union from its sides.
+directions and side records. For \(H_0\) this follows from
+grafting. For \(H_1\) a witnessing leaf lies in a particular
+side cone. Its replacement admits a witnessing leaf for the
+same entering state, while all other cones can be replaced
+using \(H_0\). The argument works in both directions. Thus
+periodic spines have well-defined records satisfying~\eqref{eq:rotate}.
+Within the closure of the single-leaf record under~\eqref{eq:record}
+and periodic spines we choose a minimal nonempty closed set \(P\).
+Every record in it has a thin realization, since a spine adds
+at most one infinite branch to the countable union from its sides.
 
-Make a vertex \((p,q)\) if on \emph{every} thin realization of
-\(p\) exactly one leaf, when flagged, permits acceptance from
-\(q\). In particular \((p,q_{\mathrm{in}})\) is present for
-each \(p\in P\). For a vertex and a decomposition \(p=f(x_0,x_1)\)
-over \(P\), choose one thin realization of each child, flag the
-unique leaf accepted from \(q\), and take one successful run.
-If its leaf is in child \(d\), let \(q_d\) be the state there and
-\(q_{1-d}\) the opposite state.
+For \(p\in P\) the graph has a vertex \((p,q)\) precisely when on
+\emph{every} thin realization of \(p\) there is exactly one leaf
+whose flagging permits acceptance from \(q\). In particular,
+\((p,q_{\mathrm{in}})\) is present for each \(p\in P\).
+Given a vertex and a decomposition \(p=f(x_0,x_1)\) over \(P\),
+we choose thin realizations of the children. In the resulting tree
+we flag the unique leaf accepted from \(q\) and choose any
+successful run. If the flag lies in child \(d\), we denote the
+state there by \(q_d\) and the opposite state by \(q_{1-d}\).
 
 On every thin realization of \(x_d\), state \(q_d\) has some
 successful flag by the second set of the record. On every thin
@@ -819,70 +1010,80 @@ realization of \(x_{1-d}\), state \(q_{1-d}\) succeeds without a
 flag by the first set. Two different successful flags from \(q_d\)
 on any one child tree could therefore be combined with a fixed
 opposite tree and the chosen row, contradicting uniqueness from
-\(q\). So \((x_d,q_d)\) is a vertex. Furthermore, on every pair
-of these child records the unique leaf for \(q\) is precisely the
-unique leaf for \(q_d\) in child \(d\), prefixed by \(d\).
-Include the edge labelled \((d,x_{1-d})\) to \((x_d,q_d)\).
+\(q\). Thus \((x_d,q_d)\) is a vertex. Moreover, for every pair
+of thin realizations of the child records the unique leaf for
+\(q\) is precisely the unique leaf for \(q_d\) in child \(d\),
+prefixed by \(d\). This justifies the edge labelled
+\((d,x_{1-d})\) to \((x_d,q_d)\).
 
 By Proposition~\ref{prop:spine} this nonempty graph has a walk
-realizing a periodic spine. Attach thin realizations at its sides.
-The preceding implication, applied successively at all positions,
-puts the unique leaf for the starting vertex below every finite
-prefix of the spine. A leaf has finite depth, a contradiction.
+realizing a periodic spine. Attaching thin realizations at its
+sides gives a thin tree. Applying the preceding implication at
+successive positions places the unique leaf for the starting
+vertex below every finite prefix of the spine. This contradicts
+the finite depth of a leaf.
 \end{proof}
 
 \section{Sections and simultaneous substitution}\label{sec:substitution}
 
-We turn to Theorem~\ref{thm:decision}. Fix the given automaton
-\(\A\) over \(\Sigma\), with no unambiguity hypothesis. Write
-\(h(t)=\Prof_{\A}(t)\) and put
+We return to Theorem~\ref{thm:decision}. The input automaton assigns a
+profile to every subtree. In an equivalent unambiguous automaton,
+two subtrees with the same input profile might be accepted from
+different sets of states. We need to understand which substitutions
+can be justified using the input profiles alone.
+
+The given automaton \(\A\) over \(\Sigma\) need not be unambiguous.
+We write \(h(t)=\Prof_{\A}(t)\) and put
 \[
       S=\{h(t):t\in\Trees_\Sigma\},\qquad
       X(D)=\{t:h(t)\in D\}\quad(D\subseteq S).
 \]
-From here on \(S\) denotes this alphabet of \emph{exact symbols}.
-It can include the empty profile. Test every subset of the state
-set for exact realization by requiring successes from its members
-and no success from any other state. Section~\ref{sec:prelim}
-makes \(S\) effective and gives a regular representative of each
-symbol. Each \(f_a:S^2\to S\) is computed by~\eqref{eq:parent}.
-For a symbol \(s\) write \(X_s=X(\{s\})\).
+From now on \(S\) denotes this alphabet of \emph{exact symbols},
+possibly including the empty profile. A subset of the state set
+is realizable exactly when some tree admits a successful run from
+each member and none from any other state. The tests of
+Section~\ref{sec:prelim} therefore compute \(S\) and give a regular
+representative of each symbol. We obtain each \(f_a:S^2\to S\)
+from~\eqref{eq:parent}. For a symbol \(s\) we write \(X_s=X(\{s\})\).
 
 \subsection{Admissible sets and their partitions}
 
-Call a tree language unambiguous if it has a UPTA presentation.
-Call \(D\subseteq S\) \emph{admissible} if \(X(D)\) is unambiguous.
-We use admissibility to prove existence of a successful candidate.
-The algorithm will not have to test it.
+We call a tree language unambiguous if it has a UPTA presentation.
+A set \(D\subseteq S\) is \emph{admissible} if \(X(D)\) is
+unambiguous. Admissibility will serve to identify a successful
+candidate in the proof of completeness. The algorithm can
+enumerate candidates without testing admissibility.
 
 Unambiguous languages are closed under finite intersections and
-finite disjoint unions. For intersection run the automata in
-parallel, propagating a deterministic parity word monitor for
-the conjunction of their path conditions. Any successful product
-run projects to successes in the factors, and these determine
-the monitor everywhere. For disjoint union tag the states of
-the alternatives and give a fresh initial state their initial
-rows, with children in the corresponding tagged copy. The initial
-priority changes only a finite prefix. At most one alternative
-can accept the given input, and the empty union has a presentation
-with no rows. These properties carry over to admissible subsets
-of \(S\).
+finite disjoint unions. For intersection the automata run in
+parallel with a deterministic parity word monitor for the
+conjunction of their path conditions. Every successful product
+run projects to successful runs in the factors, which in turn
+determine the monitor everywhere. For a disjoint union we use
+tagged copies of the alternatives and a fresh initial state with
+all their initial rows, each pointing into its own copy.
+The initial priority affects only a finite prefix. At most one
+alternative accepts any given tree, and the empty union has a
+presentation with no rows. Both closure properties carry over
+to admissible subsets of \(S\).
 
-For a nonempty admissible \(D\) let \(\Part(D)\) denote its
-finest partition into nonempty admissible sets. It exists since
+For a nonempty admissible \(D\), we denote by \(\Part(D)\) its
+finest partition into nonempty admissible sets. It exists because
 there are only finitely many partitions of \(D\) and their common
-refinement uses intersections. Call a nonempty admissible set
-\emph{indecomposable} if it has no nontrivial partition into
-admissible sets. The blocks of \(\Part(D)\) are indecomposable.
-Conversely, every indecomposable admissible subset of \(D\)
-is contained in one block, by intersecting it with the blocks.
+refinement uses intersections. A nonempty admissible set is
+\emph{indecomposable} if it admits no nontrivial partition into
+admissible sets. Each block of \(\Part(D)\) is indecomposable.
+Conversely, intersecting an indecomposable admissible subset of
+\(D\) with the blocks shows that it lies in a single block.
 
-Fix an exterior tree with holes at an antichain indexed by \(I\).
-The index set may be finite or countably infinite. We replace
-the entire cone at each hole. For an admissible target \(H\),
-membership in \(X(H)\) after filling depends only on the vector
-of symbols, by Lemma~\ref{lem:grafting}. Write \(F\subseteq S^I\)
-for the accepted vectors. For \(x\in F\) and \(i\in I\) let
+To understand which subtrees can replace one another, we fix an
+exterior tree with holes at an antichain indexed by \(I\), finite
+or countably infinite. A filling replaces the entire cone at
+each hole. For an admissible target \(H\), membership of the
+filled tree in \(X(H)\) depends only on the vector of symbols,
+by Lemma~\ref{lem:grafting}. We write \(F\subseteq S^I\) for
+the set of accepted vectors. For \(x\in F\) and \(i\in I\), we
+define the one-hole section by
 \begin{equation}\label{eq:section}
  D_i(x)=\{s\in S:x[i\leftarrow s]\in F\},
 \end{equation}
@@ -895,30 +1096,37 @@ states, as the other fillings vary with their prescribed symbols,
 form a finite family.
 \end{lemma}
 \begin{proof}
-Fix the other fillings. Collect every state \(q\) that enters
-hole \(i\) in some successful completion by the chosen UPTA.
-Its whole state language is in the accepted section, since any
-success from \(q\) can be grafted into that completion. These
-languages cover the section. If two distinct entering states
-accepted a common tree, grafting into their respective witnessing
-runs with the same fixed exterior would give two initial successes
-on the same input. Thus the languages are disjoint. Each is
-unambiguous by trimming, so their union \(X(D_i(x))\) is
-unambiguous. Every such partition uses a subset of the finitely
-many state languages of the same UPTA.
+With the other fillings fixed, we consider each state \(q\)
+that enters hole \(i\) in some successful completion by the
+chosen UPTA. Its entire state language lies in the accepted
+section, since any successful run from \(q\) can be grafted into
+that completion. These languages cover the section. If two
+distinct entering states accepted the same tree, grafting it
+into their respective witnessing runs would give two accepting
+runs from the initial state on the same input. Thus the state
+languages are disjoint. Each is unambiguous by trimming, so
+their union \(X(D_i(x))\) is unambiguous. As the other fillings
+vary, each partition still uses a subset of the finitely many
+state languages of the same UPTA.
 \end{proof}
 
-A single fiber \(X_s\) might meet several parts of an entering-state
-partition. The following graph allows this splitting while retaining
-precisely the information needed for simultaneous substitutions.
+The partition by entering states need not induce a partition of
+the symbols. A single fiber \(X_s\) may meet several of its parts.
+We therefore ask which pairs of fibers must share a part in
+every finite partition of the section into unambiguous languages.
 
 \subsection{A graph on the symbols of a section}
 
-For each nonempty admissible \(D\) put an undirected edge
+For each nonempty admissible \(D\) we put an undirected edge
 \(s\sim_D t\) between \(s,t\in D\) if \emph{every} finite
-partition of \(X(D)\) into unambiguous languages has a part meeting
-both \(X_s\) and \(X_t\). This relation is reflexive because each
-symbol is realizable. Write \(N_D(s)=\{t:s\sim_D t\}\).
+partition of \(X(D)\) into unambiguous languages has a part
+meeting both \(X_s\) and \(X_t\). Each symbol is realizable, so
+the relation is reflexive. We write \(N_D(s)=\{t:s\sim_D t\}\).
+
+Besides identifying the indecomposable blocks, this graph lets
+us follow an edge as the section changes. It suffices for the
+new section to contain the entire old neighborhood of one
+endpoint.
 
 \begin{lemma}\label{lem:neighbors}
 The connected components of \(\sim_D\) are precisely
@@ -929,30 +1137,34 @@ The connected components of \(\sim_D\) are precisely
 \end{equation}
 \end{lemma}
 \begin{proof}
-For each nonedge take a finite unambiguous partition witnessing
-it. Their common refinement \(\Pi_D\) is finite with unambiguous
-parts by intersection. Use the one-part partition if there are
-no nonedges. The symbols met by any one part form a clique.
-Thus the inverse image of each component is a disjoint union of
-parts and is unambiguous. Conversely an admissible partition of
-\(D\) gives a partition of \(X(D)\) that cannot split an edge.
-This proves the assertion about components.
+Each nonedge has a witnessing finite partition into unambiguous
+languages. Their common refinement \(\Pi_D\) is finite and has
+unambiguous parts by closure under intersection. If there are
+no nonedges we use the one-part partition. The symbols met by
+any one part form a clique. Thus the inverse image of each
+component is a disjoint union of parts and is unambiguous.
+Conversely, an admissible partition of \(D\) gives a partition
+of \(X(D)\) that cannot split an edge. This proves the assertion
+about components.
 
-Suppose \(N_D(s)\subseteq E\). Every part of \(\Pi_D\) meeting
-\(X_s\) lies inside \(X(E)\), by the clique property. Refine just
-those parts by \(\Pi_E\). In the resulting finite unambiguous
-partition of \(X(D)\), every \(t\sim_D s\) still has a part in
-common with \(s\). That part lies in a part of \(\Pi_E\), where
-the clique property gives \(t\sim_E s\).
+If \(N_D(s)\subseteq E\), every part of \(\Pi_D\) meeting
+\(X_s\) lies inside \(X(E)\) by the clique property. We refine
+just these parts by \(\Pi_E\). In the resulting finite partition
+of \(X(D)\) into unambiguous languages, every \(t\sim_D s\)
+still shares a part with \(s\). That part lies in a part of
+\(\Pi_E\), where the clique property gives \(t\sim_E s\).
 \end{proof}
 
 
 \subsection{Changing all holes at once}
 
-For \(x\in F\) write \(C_i(x)\) for the block of \(\Part(D_i(x))\)
-containing \(x_i\). A finite sequence of individual replacements
-does not justify changing infinitely many cones. The next result
-uses simultaneous changes in a bounded number of rounds.
+For \(x\in F\) we write \(C_i(x)\) for the block of \(\Part(D_i(x))\)
+containing \(x_i\). Changing one coordinate can alter the sections
+at all the others. Moreover, for countably many holes even a
+sequence of valid finite changes gives no reason for the limit
+to be accepted. We address both difficulties by moving one edge
+at every coordinate simultaneously, and showing that the blocks
+survive each such step.
 
 \begin{proposition}[Simultaneous substitution]\label{prop:substitute}
 For every \(x\in F\),
@@ -963,30 +1175,33 @@ If \(y\) belongs to this product, then \(C_i(y)=C_i(x)\) for
 every \(i\). In particular the distinct products partition \(F\).
 \end{proposition}
 \begin{proof}
-\emph{One edge at every coordinate.}
-Suppose \(y_i\in N_{D_i(x)}(x_i)\) for every \(i\). Fix one
-trimmed UPTA for \(X(H)\). For each \(i\) take the common
-refinement of all entering-state partitions from
-Lemma~\ref{lem:onehole} obtained when the other fillings have
-symbols \(x_j\), \(j\ne i\). The refinement is a finite partition
-of \(X(D_i(x))\) into unambiguous languages. Some part meets
-both \(X_{x_i}\) and \(X_{y_i}\) by the edge hypothesis. Choose
-trees \(t_i,t'_i\) in that part with these respective symbols.
+We first prove acceptance for a vector obtained in one step,
+meaning that \(y_i\in N_{D_i(x)}(x_i)\) for every \(i\).
+We fix one trimmed UPTA for \(X(H)\). For each \(i\) we form the common
+refinement of all the entering-state partitions of
+Lemma~\ref{lem:onehole} as the other fillings range over
+\emph{all} trees with symbols \(x_j\), \(j\ne i\).
+This is a finite partition of \(X(D_i(x))\) into unambiguous
+languages. By the edge hypothesis some part meets both
+\(X_{x_i}\) and \(X_{y_i}\). We choose trees \(t_i,t'_i\) in
+that part with the respective symbols. Since the refinement
+accounts for every choice of the other fillings with their
+prescribed symbols, we can choose all these pairs before fixing
+any accepting run.
 
-Fill all holes with the \(t_i\). The completion is accepted since
-\(x\in F\). At every hole the entering state of its successful
-run accepts \(t'_i\) as well, since the partition for the actual
-other fillings was included in the refinement. Graft the
-successful runs on all \(t'_i\) simultaneously. Each branch
-enters at most one replaced cone, so the resulting completion
-is accepted. This gives \(y\in F\).
+The completion with the \(t_i\) is accepted because \(x\in F\).
+At every hole the entering state of its successful run also
+accepts \(t'_i\), since the refinement included the partition for
+the actual other fillings. We can therefore graft successful runs
+on all the \(t'_i\) simultaneously. Each branch enters at most one
+replaced cone, so the new completion is accepted and \(y\in F\).
 
-\emph{Invariance under one simultaneous step.}
-Fix \(i\) and \(s\in C_i(x)\). By Lemma~\ref{lem:neighbors}
-there is a path from \(x_i\) to \(s\) in the graph of \(D_i(x)\).
-Traverse it with every other coordinate fixed at its \(x\)-value.
-At each intermediate vector \(v\) we have \(v\in F\) and
-\(D_i(v)=D_i(x)\). For a step from \(v\) to \(v'\) and a
+We next show that this step preserves the blocks. For a fixed
+\(i\) and an arbitrary \(s\in C_i(x)\), Lemma~\ref{lem:neighbors}
+gives a path from \(x_i\) to \(s\) in the graph of \(D_i(x)\).
+Along this path we keep every other coordinate at its \(x\)-value.
+Each intermediate vector \(v\) satisfies \(v\in F\) and
+\(D_i(v)=D_i(x)\). For a step from \(v\) to \(v'\) and any
 coordinate \(j\ne i\), the first part of the proof allows that
 step together with any change from \(x_j\) to a member of
 \(N_{D_j(v)}(x_j)\). Consequently
@@ -996,77 +1211,94 @@ step together with any change from \(x_j\) to a member of
  N_{D_j(v)}(x_j)\subseteq N_{D_j(v')}(x_j)
 \]
 by~\eqref{eq:neighbor}. In particular the original edge from
-\(x_j\) to \(y_j\) remains available. At the end of the path,
-make all these changes for \(j\ne i\) at once, keeping \(s\)
-at \(i\). This proves \(s\in D_i(y)\).
+\(x_j\) to \(y_j\) remains available all along the path. At its
+end we can make these changes for all \(j\ne i\) at once while
+keeping \(s\) at \(i\). This proves \(s\in D_i(y)\).
 
-We have shown \(C_i(x)\subseteq D_i(y)\). The whole neighborhood
+We have shown \(C_i(x)\subseteq D_i(y)\). The entire neighborhood
 of each member of \(C_i(x)\) in \(D_i(x)\) lies in the component,
 so~\eqref{eq:neighbor} preserves all its edges in \(D_i(y)\).
-Since \(y_i\in C_i(x)\), this gives \(C_i(x)\subseteq C_i(y)\)
-and preserves the edge back from \(y_i\) to \(x_i\).
-This holds for every \(i\). Apply the same argument to the reverse
-simultaneous step to obtain equality of all blocks.
+Since \(y_i\in C_i(x)\), this gives \(C_i(x)\subseteq C_i(y)\).
+In particular the reverse edge from \(y_i\) to \(x_i\) is still
+present. This holds for every \(i\), so the reverse simultaneous
+step is now justified. The same argument in that direction gives
+equality of all blocks.
 
-\emph{Arbitrary points of the product.}
-Choose at each coordinate a simple path within its component to
-the desired symbol. Pad by loops to a common length \(|S|\).
-Perform the paths simultaneously, one edge per round. The preceding
-argument preserves both the components and their edges at each
-round, so all steps are legal. This proves~\eqref{eq:product} and
-invariance of the blocks. If two products intersect, both equal
-the product at a common vector. Each accepted vector belongs to
-its own product.
+Finally, an arbitrary point of the product can be reached in
+a bounded number of simultaneous steps. In each component we
+choose a simple path to the desired symbol and pad it with loops
+to length \(|S|\). We follow the paths in parallel, one edge per
+round. The preceding argument preserves both the components and
+their edges, so every round is possible. This proves~\eqref{eq:product}
+and invariance of the blocks. If two products intersect, they both
+equal the product at any common vector. Each accepted vector
+belongs to its own product.
 \end{proof}
 
 \section{A finite decision procedure}\label{sec:search}
 
-We now specify the search and then prove that failure of the
-search certifies nonexistence of a UPTA. Let
+The substitution proposition has two uses in the decision
+procedure. At a binary node it gives a partition into rectangles.
+Along a branch it allows all the side subtrees to vary independently
+within their prescribed sets. We enumerate possible partitions
+and check the resulting automata. Admissibility enters only in
+the proof that this search succeeds on every nonempty positive instance.
+
+The root symbols of accepted trees form the set
 \[
                 D_0=\{s\in S:q_{\mathrm{in}}\in s\},
         \qquad X(D_0)=\lang(\A).
 \]
-If \(D_0=\varnothing\), return a one-state automaton without rows.
-Otherwise the following construction uses only the effective
-finite data of \(\A\) and the operations of Section~\ref{sec:prelim}.
+If \(D_0=\varnothing\), the algorithm returns a one-state
+automaton without rows. Otherwise we use only the finite
+data computed from \(\A\) and the operations of
+Section~\ref{sec:prelim}.
 
 \subsection{Candidates and the branch condition}
 
-Enumerate all families \(\mathcal{D}\subseteq 2^S\setminus\{\varnothing\}\)
-containing \(D_0\). For each \(D\in\mathcal{D}\) and letter \(a\),
-compute the finite relation
+The search ranges over all families
+\(\mathcal{D}\subseteq 2^S\setminus\{\varnothing\}\) containing
+\(D_0\). For each \(D\in\mathcal{D}\) and letter \(a\), the
+possible pairs of child symbols form the finite relation
 \begin{equation}\label{eq:F}
               F(D,a)=\{(x,y)\in S^2:f_a(x,y)\in D\}.
 \end{equation}
-Enumerate all its partitions into nonempty rectangles
-\(D'\times D''\) with \(D',D''\in\mathcal{D}\). The empty
-relation has its empty partition. Use all combinations of these
-choices, discarding a family if any required partition is
-unavailable. There are finitely many candidates, and none of
-these steps invokes an admissibility test.
+A candidate specifies, for each such relation, a partition into
+nonempty rectangles \(D'\times D''\) with
+\(D',D''\in\mathcal{D}\). The empty relation has the empty
+partition. The algorithm enumerates every combination of these
+choices. A family for which some required partition does not exist
+contributes no candidate. The list is finite.
 
-For a fixed candidate, a set labelling \(v\mapsto D_v\) on an
-input \(t\) starts at \(D_\epsilon=D_0\). At every node it must
-choose a rectangle \(D_{v0}\times D_{v1}\) of the partition for
-\((D_v,t(v))\). We impose a further condition to handle infinite
-paths. A branch \(v_0=\epsilon,v_{i+1}=v_i d_i\) yields the word
+For a fixed candidate, a set labelling \(v\mapsto D_v\) of an
+input \(t\) starts at \(D_\epsilon=D_0\). At each node the pair
+of child labels must form a rectangle \(D_{v0}\times D_{v1}\)
+of the partition for \((D_v,t(v))\). This condition propagates
+correctness of the labels from the children to their parent.
+On an infinite tree there need be no level at which to start
+such an induction.
+
+We therefore also test the prediction at the start of every
+branch suffix, allowing all side symbols permitted by the
+labelling. A branch \(v_0=\epsilon,v_{i+1}=v_i d_i\) yields the word
 \begin{equation}\label{eq:word}
    (D_{v_i},a_i,d_i,E_i)_{i\geq 0},\qquad
    a_i=t(v_i),\qquad E_i=D_{v_i\cdot(1-d_i)} .
 \end{equation}
-For \(j\geq 0\), let \(T_j((s_i)_{i\geq j})\) denote a tree with
-spine letters \(a_i\), continuing directions \(d_i\), and arbitrary
-side trees of exact symbols \(s_i\) for \(i\geq j\). Its root
-symbol is independent of the realizations by grafting.
-Require on every branch the following \emph{suffix condition}
-for each starting index \(j\geq 0\),
+For \(j\geq 0\), the tree \(T_j((s_i)_{i\geq j})\) has spine
+letters \(a_i\), continuing directions \(d_i\) and arbitrary
+side trees of exact symbols \(s_i\) for \(i\geq j\).
+By grafting, its root symbol is independent of the realizations.
+Our \emph{suffix condition} requires that on every branch and
+for every starting index \(j\geq 0\),
 \begin{equation}\label{eq:suffix}
   h\bigl(T_j((s_i)_{i\geq j})\bigr)\in D_{v_j}
       \quad\text{for every }(s_i)_{i\geq j}\in\prod_{i\geq j} E_i .
 \end{equation}
-A set labelling obeying the rectangle and suffix conditions is
-called successful.
+We call a set labelling successful if it satisfies both the
+rectangle and the suffix conditions. To preserve unambiguity
+we need to check the latter without introducing any additional
+choice of run once the set labelling is given.
 
 \begin{lemma}\label{lem:monitor}
 One can effectively construct a parity tree automaton whose
@@ -1074,92 +1306,102 @@ accepting runs are in bijection with the successful set labellings
 of the candidate, separately on each input tree.
 \end{lemma}
 \begin{proof}
-First consider a suffix annotated with a chosen side symbol
-\(s_i\in E_i\) at every position. For each state \(q\) of \(\A\),
-a nondeterministic word automaton starts in \(q\) and at position
-\(i\), from state \(p\), chooses a row \((p,a_i,p_0,p_1)\) with
-\(p_{1-d_i}\in s_i\), continuing in \(p_{d_i}\). Its priorities
-are those of \(\A\). A success is equivalent to success from
-\(q\) on the corresponding tree. One direction restricts a run
-to the spine, and the other grafts successful side runs at every
-step.
+For a suffix annotated with a side symbol \(s_i\in E_i\) at
+every position, we can test membership in the root profile one
+state at a time. For each state \(q\) of \(\A\), a nondeterministic
+word automaton starts in \(q\) and at position \(i\), from state
+\(p\), chooses a row \((p,a_i,p_0,p_1)\) with \(p_{1-d_i}\in s_i\),
+continuing in \(p_{d_i}\). Its priorities are those of \(\A\).
+It accepts exactly when there is a successful run from \(q\) on
+the corresponding tree. One direction follows by restricting a
+run to the spine, the other by grafting successful side runs.
 
-Take Boolean combinations of these tests to express an exact
-root symbol \(s\), checking success for every \(q\in s\) and
-failure for every \(q\notin s\). For a violation, guess where
-to begin the suffix, remember its starting set, and test that
-the exact symbol is outside this set. Project the side annotations
-away, enforcing \(s_i\in E_i\) before projection. In particular
-the positive and negative state tests use the \emph{same} side
-sequence. Complement the violation language and determinize.
-This gives a deterministic parity word monitor for~\eqref{eq:suffix}.
+A Boolean combination of these tests expresses that the root
+symbol is exactly \(s\), by requiring success for every \(q\in s\)
+and failure for every \(q\notin s\). A word automaton for a
+violation guesses the beginning of a suffix, remembers its
+starting set and checks that the exact symbol lies outside that
+set. A run that waits forever to start the suffix rejects. We
+project away the side annotations only after requiring
+\(s_i\in E_i\) and forming the Boolean combination. Thus the
+positive and negative state tests use the \emph{same} side
+sequence. Complementation and determinization give a deterministic
+parity word monitor for~\eqref{eq:suffix}.
 
-Pair each set label with the monitor state before reading the
-current position. Start with its initial state at the root.
-Given a rectangle, send to child \(d\) the update on the current
-set, input letter, \(d\), and opposite-child set. Use the monitor
-priority. This is an ordinary finite parity tree automaton.
-A set labelling determines exactly one monitor labelling by
-recursion, proving the asserted bijection.
+The tree automaton pairs each set label with the monitor state
+before the current position is read. At the root the monitor is
+in its initial state. Given a rectangle, the monitor state sent
+to child \(d\) is its update on the current set, input letter,
+\(d\) and opposite-child set. The priority is that of the monitor.
+Each set labelling determines exactly one monitor labelling by
+recursion, proving the bijection.
 \end{proof}
 
 \subsection{Certification and soundness}
 
-Perform the following two tests for each candidate.
+A candidate passes certification if it satisfies both of the
+following conditions.
 \begin{enumerate}
 \item\label{test:correct}
-For every tree and every successful set labelling, require
+For every tree and every successful set labelling, we have
 \(h(t_v)\in D_v\) at every node \(v\).
 \item\label{test:complete}
 Every tree in \(\lang(\A)\) has a successful set labelling.
 \end{enumerate}
-For the first, seek a counterexample by an MSO sentence asserting
-the existence of a tree with an accepting candidate run and a
-node where the exact symbol fails the indicated membership test.
-For the second use regular language inclusion. Both tests are
+A counterexample to the first condition is expressible in MSO.
+It consists of an input tree, an accepting candidate run and a
+node at which the predicted set omits the exact symbol. The
+second condition is regular language inclusion. Both tests are
 effective by Section~\ref{sec:prelim} and Lemma~\ref{lem:monitor}.
 
-If both tests pass, return the automaton of
-Lemma~\ref{lem:monitor}. Test~\ref{test:correct} gives soundness
-at the root. It also gives uniqueness. If two successful labellings
-agree at a node, their two rectangles there both contain the true
-pair \((h(t_{v0}),h(t_{v1}))\), by correctness at the children.
-A partition contains only one such rectangle. Starting at the
-common root, induction gives agreement everywhere. The monitor
-is deterministic, so the returned automaton is unambiguous.
-Test~\ref{test:complete} gives equality of languages.
-If no candidate passes both tests, the algorithm returns a negative
-answer. We justify this last step next.
+For a candidate passing both tests the algorithm returns the
+automaton of Lemma~\ref{lem:monitor}. Test~\ref{test:correct}
+gives soundness at the root and also implies uniqueness.
+Indeed, if two successful labellings agree at a node, their
+rectangles there both contain the true pair
+\((h(t_{v0}),h(t_{v1}))\) by correctness at the children.
+Exactly one rectangle in the partition contains that pair.
+Induction from the common root gives agreement everywhere.
+Since the monitor is deterministic, the returned automaton is
+unambiguous. Test~\ref{test:complete} gives equality of languages.
+
+If no candidate passes both tests, the algorithm answers negatively.
+To justify this answer we must show that some candidate passes
+both tests whenever the language is unambiguous.
 
 
 \subsection{A candidate on every positive instance}
 
-Suppose \(X(D_0)\) is unambiguous. For the existence proof choose
-\(\mathcal{D}\) to be the family of all nonempty admissible
-subsets of \(S\). At \(D,a\) take the exterior consisting of
-the root labelled \(a\) and its two child holes, with target
-\(X(D)\). The accepted vectors are exactly \(F(D,a)\).
+We now assume that \(X(D_0)\) is nonempty and unambiguous.
+We take \(\mathcal{D}\) to be the family of all nonempty
+admissible subsets of \(S\). For each \(D,a\) we use the exterior
+consisting of a root labelled \(a\) with holes at its two children.
+For target \(X(D)\) the accepted vectors are precisely \(F(D,a)\).
 By Proposition~\ref{prop:substitute} the distinct products of
-the two section blocks form a partition into rectangles. Their
-factors are indecomposable admissible sets, hence members of
-\(\mathcal{D}\). This candidate occurs in the finite enumeration.
+the two section blocks partition this relation into rectangles.
+Their factors are indecomposable admissible sets and hence belong
+to \(\mathcal{D}\). This candidate occurs in the enumeration.
+
+On an accepted tree the actual child symbols determine the
+rectangle at each node. The point to check is that this choice
+also works for every simultaneous change of the side subtrees
+allowed along a branch.
 
 \begin{lemma}\label{lem:truelabel}
 The chosen candidate passes Test~\ref{test:complete}.
 \end{lemma}
 \begin{proof}
-Given \(t\in X(D_0)\), choose recursively at each node the
-rectangle containing the true child symbols. Whenever
-\(h(t_v)\in D_v\), the true child pair is in
-\(F(D_v,t(v))\), so this recursion is defined and preserves
-membership at both children.
+For \(t\in X(D_0)\) we choose recursively at each node the rectangle
+containing the true child symbols. Whenever \(h(t_v)\in D_v\),
+the true child pair belongs to \(F(D_v,t(v))\), so the recursion
+is defined and preserves membership at both children.
 
-Fix an arbitrary branch suffix starting at \(v_j\). For target
-\(X(D_{v_j})\) retain the branch as exterior and put a hole at
-each opposite child. Its actual sibling vector \(x\) is accepted.
-For each \(i\geq j\), the entire opposite-child set \(E_i\) in
+For an arbitrary branch suffix starting at \(v_j\), we use target
+\(X(D_{v_j})\) and take the suffix as exterior with a hole at each
+opposite child. The actual sibling vector \(x\) is accepted.
+For every \(i\geq j\), the entire opposite-child set \(E_i\) in
 \eqref{eq:word} lies in the one-hole section \(D_i(x)\) of this
-exterior. Indeed, changing only that sibling within \(E_i\) keeps
+exterior. Indeed, changing just that sibling within \(E_i\) keeps
 the two child symbols in the chosen rectangle at \(v_i\).
 Membership in the prescribed parent set then propagates up the
 finite segment to \(v_j\).
@@ -1174,8 +1416,15 @@ branches satisfy it, so the labelling is successful.
 
 \subsection{An incorrect labelling would give a separator}
 
-We record explicitly the branching observation used here and
-again in Section~\ref{sec:square}.
+We still have to prove that every successful labelling for this
+candidate is correct at every node. Starting at an incorrect node,
+we use marks to indicate where a subtree is to be replaced by a
+tree in its prescribed language. If the root prediction remains
+wrong after the replacements, the error must persist in at least
+one child at every step. The suffix condition rules out a tail
+along which exactly one child inherits the error. The following
+branching observation, used again in Section~\ref{sec:square},
+then gives uncountably many branches avoiding all marks.
 
 \begin{lemma}\label{lem:splits}
 Let a nonempty prefix-closed binary tree have at least one child
@@ -1184,27 +1433,28 @@ and thereafter always taking a sole child, the tree has
 uncountably many infinite branches.
 \end{lemma}
 \begin{proof}
-From each node, following sole children must eventually reach a
-node with two children. At that split use a bit to select a child
-and repeat. Each infinite bit sequence gives a branch, and two
-different sequences separate at their first different choice.
+From any node, following sole children eventually leads to a
+split. Each infinite bit sequence determines a branch by specifying
+the child at each successive split. Two different sequences give
+branches that diverge at their first different choice.
 \end{proof}
 
 \begin{lemma}\label{lem:correct}
 The chosen candidate passes Test~\ref{test:correct}.
 \end{lemma}
 \begin{proof}
-Otherwise take a regular counterexample consisting of the input
-tree and a successful set labelling with an incorrect node. This
-is possible by the regular witness property applied to the MSO
-test on the annotated alphabet. Restrict to the cone of such a
-node. The restricted tree is regular, all rectangles are still
-valid, and the suffix condition is inherited because it already
-tests every suffix. Write \(g\) for this annotated tree with
-letter \(a_v\) and set \(D_v\) at \(v\), and \(g^\circ\) for its
-letter projection. Put \(D_*=D_\epsilon\) in the restricted tree.
-Then \(g^\circ\notin X(D_*)\), yet at each node \(v\) we have
-two guarantees.
+If the test fails, the regular witness property applied to the
+MSO test on the annotated alphabet gives a regular tree together
+with a successful set labelling that is incorrect at some node.
+The cone rooted at the incorrect node is still regular. Its
+rectangles remain valid, and it inherits the branch condition
+because that condition tests every suffix.
+
+We write \(g\) for this restricted annotated tree, with letter
+\(a_v\) and set \(D_v\) at \(v\), and \(g^\circ\) for its letter
+projection. With \(D_*=D_\epsilon\) in the restricted tree, we
+have \(g^\circ\notin X(D_*)\). Nevertheless, at each node \(v\)
+the prescribed languages satisfy two conditions.
 \begin{enumerate}
 \item\label{item:binary}
 A root labelled \(a_v\) with arbitrary children in \(X(D_{v0})\)
@@ -1214,131 +1464,150 @@ Retaining the letters and directions of any infinite branch from
 \(v\) and attaching arbitrary trees in the prescribed opposite-child
 languages gives a tree in \(X(D_v)\).
 \end{enumerate}
-The first is the rectangle property, and the second is
-\eqref{eq:suffix}. These are assertions about the prescribed
-languages even at an incorrect node.
+The first follows from the rectangle property and the second
+from~\eqref{eq:suffix}. Both hold even at nodes where the
+prediction is wrong.
 
-\emph{A finite substitution.}
-Choose a regular \(r_D\in X(D)\) for each \(D\in\mathcal{D}\),
-using a representative of one of its symbols. Define
-\(G:\Trees_{\Dir}\to\Trees_\Sigma\) by visiting the root and
-applying the following rule at each visited address \(v\).
-On input zero, output \(a_v\) and visit both children. On input
-one, substitute \(r_{D_v}\) for the entire cone and stop visiting
-below \(v\). The needed data at visited nodes are supplied by the
-finite generator of \(g\). Consider
+We use the annotations to define a substitution on bit-labelled
+trees. We choose a regular \(r_D\in X(D)\) for each
+\(D\in\mathcal{D}\) by realizing one of its symbols. The map
+\(G:\Trees_{\Dir}\to\Trees_\Sigma\) starts at the root and acts
+at each visited address \(v\) as follows. On zero it outputs
+\(a_v\) and visits both children. On one it substitutes \(r_{D_v}\)
+for the entire cone and visits no descendant of \(v\). The finite
+generator of \(g\) supplies the annotation at every visited node.
+The proposed separator is
 \[
                          R=G^{-1}(X(D_*)).
 \]
 We have \(G(Z)=g^\circ\), so \(Z\notin R\).
 
-\emph{Unambiguity of the inverse image.}
-Since \(D_*\) is admissible, take a UPTA \(\B\) for \(X(D_*)\).
-On input bits carry a state \(q\) of \(\B\) and the current
-generator vertex of \(g\). On zero, simulate a row of \(\B\)
-on \(a_v\) and pass the two forced successor vertices along
-with the respective child states. On one, allow exactly the row
-to two copies of a fresh universal sink if
-\(q\in\Prof_{\B}(r_{D_v})\), and no row otherwise. These are finite
-membership tests. Use \(\B\)'s priority at every visited node and
-an even priority at the sink, whose unique row on either letter
-returns two copies of itself.
+To prove unambiguity of this inverse image, we use admissibility
+of \(D_*\) to choose a UPTA \(\B\) for \(X(D_*)\).
+The automaton on bits stores a state \(q\) of \(\B\) together
+with the current generator vertex of \(g\). On zero it simulates
+a row of \(\B\) on \(a_v\), passing the two forced successor
+vertices to the children with their respective states. On one
+there is exactly one row, leading to two copies of a fresh
+universal sink, if \(q\in\Prof_{\B}(r_{D_v})\), and no row
+otherwise. These are finite membership tests. Each visited node
+has the priority of its \(\B\)-state. The sink has even priority
+and its unique row on either letter returns two copies of itself.
 
-An accepting output run restricts to an accepting run of this
-machine. Conversely, expand each stopped cone by a successful
-run on its fixed substitute from the entering state. Every
-infinite branch either enters a substitute or stays forever at
-visited nodes, so the expansion accepts. Two different successful
-input runs must differ at some visited node in their \(\B\)-state,
-since visits, generator memory and sink runs are forced. Expanding
-them preserves this difference on the same output tree, violating
-unambiguity of \(\B\). Thus \(R\) has a UPTA.
+An accepting run on the output restricts to an accepting run on
+the input by using the sink below each stopping point. Conversely,
+an accepting input run expands to an output run by grafting at
+each stopping point a successful run on the fixed substitute
+from the entering state. Each branch either enters a substitute
+or stays forever at visited nodes, so the expansion accepts.
+Two different successful input runs would have to differ in
+their \(\B\)-states at some visited node, since visits, generator
+vertices and sink runs are forced. Expansion preserves that
+difference on the same output tree, contradicting unambiguity
+of \(\B\). Thus \(R\) has a UPTA.
 
-\emph{All rejections have uncountably many zero branches.}
-Take any \(t\notin R\). A visited node \(v\) is bad if
-\(G(t)_v\notin X(D_v)\). The root is bad. Every bad node carries
-input zero by the substitution rule, and has a bad child by
-guarantee~\ref{item:binary}. Consider just the prefix-closed
-tree of nodes that are bad together with all their ancestors.
-An infinite path of sole children from any node of this tree
-would keep the letters of \(g\) along the path, with every
-opposite output cone in its prescribed language. By
-guarantee~\ref{item:infinite} the starting node would be good.
-Lemma~\ref{lem:splits} now gives uncountably many branches, all
-zero in \(t\).
+It remains to show that every rejected tree has uncountably
+many all-zero branches. For \(t\notin R\), a visited node \(v\)
+is \emph{bad} if
+\(G(t)_v\notin X(D_v)\). We consider the tree of bad nodes
+connected to the root, namely
+\[
+ B=\{v:\text{every prefix of }v\text{, including }v\text{, is visited and bad}\}.
+\]
+This prefix-closed tree contains the root. Every \(v\in B\)
+carries input zero, since a mark would have caused substitution
+of a tree in the prescribed language. Thus both children are
+visited. At least one is bad by condition~\ref{item:binary} and
+hence belongs to \(B\). If just one belongs to \(B\), the other
+is good, since all its proper prefixes are in \(B\).
+
+Along an infinite path of sole children in \(B\), the output
+would retain the letters of \(g\) and every opposite output cone
+would lie in its prescribed language. Condition~\ref{item:infinite}
+would make the starting node of this path good, contradicting
+its membership in \(B\). Lemma~\ref{lem:splits} now gives
+uncountably many branches of \(B\), all zero in \(t\).
 
 We have proved \(\Thin\subseteq R\) and \(Z\notin R\). This
 contradicts Theorem~\ref{thm:erasure}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:decision}]
-The enumeration, monitor construction and two tests terminate
-for each input. Any returned automaton is correct and unambiguous
-by certification. On a positive instance with nonempty language,
-Lemmas~\ref{lem:truelabel} and~\ref{lem:correct} supply a candidate
-passing both tests. The initial empty-language case was handled
-separately. Thus exhaustion of the enumeration is a correct
+The enumeration is finite, and the monitor construction and both
+tests terminate for each candidate. Certification ensures that
+any returned automaton is correct and unambiguous. On a positive
+instance with nonempty language, Lemmas~\ref{lem:truelabel}
+and~\ref{lem:correct} give a candidate passing both tests.
+The empty language is handled separately. Hence exhausting
+the enumeration without finding such a candidate justifies a
 negative answer.
 \end{proof}
 
 
 \section{Minimal closed algebras of square size}\label{sec:square}
 
-The need for a return to a fixed vertex can be seen in a family
-of examples. We first isolate conditions on a binary operation
-that follow from local extension of walks. These conditions
-make sense without specifying how to choose a value among the
-fixed points of a periodic product.
+In the proof of nonseparation, extending a walk by one edge and
+returning to a fixed vertex play different roles. One might hope
+to get a contradiction just by examining the possible extensions.
+We give a family of examples in which three necessary tests based
+on extensions and powers all succeed, but the coverage condition
+obtained from returns fails. The tests refer only to the binary
+operation, so they are independent of the choice of a fixed point
+for each periodic product.
 
 \subsection{Three tests on the binary operation}
 
-Suppose \(f:P^2\to P\) is onto and its context monoid \(M\)
-satisfies~\eqref{eq:fix}. Put \(m=|P|\). The following tests
-are cumulative.
+We assume that \(f:P^2\to P\) is onto and that its context monoid
+\(M\) satisfies~\eqref{eq:fix}. With \(m=|P|\), we impose the
+following three tests successively.
 \begin{enumerate}
 \item\label{item:powers}
 \emph{Powers.} For each \(d\in\Dir\), some \(h\in M\) and
 \(s\in P\) satisfy \(\rank((h u_{d,s})^m)>1\).
 \item\label{item:active}
-\emph{Extensions.} Initially put every nonconstant member of
-\(M\) in \(A_p\) for every \(p\in P\). Delete \(g\in A_p\) if
-some decomposition \(p=f(x,y)\) fails both alternatives
+\emph{Extensions.} Initially all nonconstant maps in \(M\) belong
+to \(A_p\) for every \(p\in P\). A map \(g\in A_p\) is
+deleted if some decomposition \(p=f(x,y)\) fails both alternatives
 \begin{equation}\label{eq:active}
              g u_{0,y}\in A_x \qquad\text{or}\qquad
              g u_{1,x}\in A_y .
 \end{equation}
-At stabilization require \(\id\in A_p\) for every \(p\).
+The test passes if at stabilization \(\id\in A_p\) for every \(p\).
 \item\label{item:exit}
-\emph{Exits.} For each \((d,s)\) require some \(p\in P\) with
-\(u_{d,s}(p)=p\) and \(u_{1-d,p}\in A_s\).
+\emph{Exits.} For each \((d,s)\) there must be some \(p\in P\)
+with \(u_{d,s}(p)=p\) and \(u_{1-d,p}\in A_s\).
 \end{enumerate}
-Deletion computes the greatest family obeying the extension
-condition, since a family satisfying it can never lose its first
-member during the deletion process.
+Among families of nonconstant maps, deletion computes the
+greatest family satisfying the extension condition. No such
+family can lose a first member during deletion, and the surviving
+family satisfies the condition at stabilization.
 
-To see where these tests come from, consider the purported
-component \(K\) in the proof of Proposition~\ref{prop:spine},
-just before the application of Lemma~\ref{lem:constant}.
-It covers \(P\), has no constant nonempty walk, and realizes
-no periodic spine. In particular \(m>1\). Every product of a
-walk ending over \(p\), including an empty walk, survives in
-\(A_p\), since for each decomposition one can append a suitable
-edge in \(K\). For a constant letter \((d,s)\), start over
-\(p=\lambda((d,s))\). When using the decomposition given by
-\(u_{d,s}(p)=p\), some edge must eventually allow exit in direction
-\(1-d\), or there would be an infinite realization. The exit
-has product \(u_{1-d,p}\) and ends over \(s\). This proves the
-exit requirement and in particular supplies edges in both
-directions. Close such an edge by a return walk of product \(h\),
-starting the resulting cycle immediately after the edge. Its
-product \(h u_{d,s}\) has nonconstant powers of every positive
-exponent. For a map on \(m\) points the image sizes of its
-successive powers stabilize by exponent \(m\), which explains
-the finite power test.
+The reason for these tests lies in the properties of the
+hypothetical component \(K\) in the proof of
+Proposition~\ref{prop:spine}, just before the application of
+Lemma~\ref{lem:constant}. It covers \(P\), has no nonempty walk
+with constant product and realizes no periodic spine. In particular
+\(m>1\). The product of every walk ending over \(p\), including
+the empty walk, survives in \(A_p\), since each decomposition
+allows an extension by an edge in \(K\).
 
-None of these tests demands the simultaneous return in
-\eqref{eq:inverse}. The following example satisfies all of them
-even with spine values arising from an evaluation of trees.
+For a constant letter \((d,s)\), a walk starting over
+\(p=\lambda((d,s))\) can use the decomposition given by
+\(u_{d,s}(p)=p\). There must eventually be an edge allowing exit in
+direction \(1-d\), since otherwise the walk would realize the
+constant spine. This edge has product \(u_{1-d,p}\) and ends over
+\(s\). This proves the exit requirement and supplies edges in both
+directions. For an edge in either direction, a return walk of
+product \(h\) closes the edge into a cycle. Starting the cycle
+just after the edge gives a product \(h u_{d,s}\), where the
+subscripts now denote the direction and side value of that edge.
+All positive powers of this product are nonconstant.
+For a map on \(m\) points the sizes of the successive images
+stabilize by exponent \(m\), which explains the finite power test.
+
+None of the three tests requires the simultaneous return
+in~\eqref{eq:inverse}. The next example passes all three even
+when the spine values come from an evaluation of trees.
 
 
 \subsection{The digit-pair construction}
@@ -1352,13 +1621,14 @@ values on trees in \(\Thin\), yet fails the coverage condition of
 Remark~\ref{rem:coverage}.
 \end{proposition}
 \begin{proof}
-Use the digits \(K=\{0,\ldots,k-1\}\) with their usual order,
-and addition modulo \(k\). On \(P=K^2\) define
+We use the digits \(K=\{0,\ldots,k-1\}\) with their usual order
+and addition modulo \(k\). The operation on \(P=K^2\) is
 \begin{equation}\label{eq:square}
                   f((a,b),(c,d))=(b,c).
 \end{equation}
-This is onto. For \(k=2\), numbering digit pairs in lexicographic
-order starting with zero, the table is
+The parent takes one digit from each child, so the operation is
+onto. For \(k=2\), numbering the pairs in lexicographic order
+from zero gives the table
 \[
  \begin{array}{c|cccc}
  f&0&1&2&3\\ \hline
@@ -1369,23 +1639,23 @@ order starting with zero, the table is
  \end{array}
 \]
 
-\emph{Evaluation.}
-Ignore all descendants of a mark and give every mark value
-\((0,0)\). Number coordinates by \(0,1\). At a zero node \(v\)
-coordinate \(d\) copies coordinate \(1-d\) of child \(vd\), as
-in~\eqref{eq:square}. The successive directions followed by
-one copy request therefore alternate. For an infinite such path
-\(v_0,v_1,\ldots\) through zero nodes, write \(d_i\) for the
-direction taken at \(v_i\) and \(z_i\) for the digit in coordinate
-\(1-d_i\) at \(v_i\). Impose the additional rule that the
-requested digit at \(v_0\) is
+To evaluate a tree, we give a mark the value \((0,0)\) and
+ignore its descendants. The coordinates are numbered
+\(0,1\). At a zero node \(v\), coordinate \(d\) copies coordinate
+\(1-d\) of child \(vd\), as in~\eqref{eq:square}. Following a
+single coordinate down the tree therefore gives alternating
+directions. A mark settles the value if the path reaches one.
+For an infinite path \(v_0,v_1,\ldots\) of this kind through zero
+nodes, we write \(d_i\) for the direction taken at \(v_i\) and
+\(z_i\) for the digit in coordinate \(1-d_i\) at \(v_i\).
+The digit sought at \(v_0\) is defined to be
 \begin{equation}\label{eq:digit}
     1+\min\{c\in K:z_i=c\text{ for infinitely many }i\}
                          \pmod{k}.
 \end{equation}
-Impose this at every start of an endless copy path. The right
-side is unchanged on deleting a finite prefix, as required by
-the copying equations.
+This rule applies at every start of an infinite copy path.
+Deleting a finite prefix leaves the right-hand side unchanged,
+as required by the copying equations.
 
 We verify existence and uniqueness of the evaluation on every
 tree in \(\Thin\). Two uniquely evaluated children determine
@@ -1405,73 +1675,73 @@ directions and side values.
 
 If a tree in \(\Thin\) failed to have exactly one evaluation,
 its root would be zero and at least one child would fail in the
-same way. Form the prefix-closed tree of failures connected to
-the root. An infinite path of sole failing children is excluded
-by the spine calculation. Lemma~\ref{lem:splits} would produce
-uncountably many all-zero branches, a contradiction.
+same way. In the prefix-closed tree of failures connected to
+the root, the spine calculation excludes an infinite path of
+sole failing children. Lemma~\ref{lem:splits} would therefore
+give uncountably many all-zero branches, a contradiction.
 The calculation also specifies the spine operations for arbitrary
 prescribed side pairs, before choosing any representatives.
 
-\emph{Minimality and realization.}
-The reversal of \(p=(a,b)\) is \(f(p,p)=(b,a)\). Combining \(p\)
-with its reversal gives \((b,b)\). From this diagonal use constant
-sides \((b,b)\) and periodic directions \(0,1\). The spine value
-is \((b+1,b)\) by~\eqref{eq:digit}. Reversal followed by a binary
-combination now gives \((b+1,b+1)\). Thus a nonempty closed set
-contains every diagonal, and combining two diagonals gives any
-ordered pair. In particular every pair is generated from the
-marked tree with value \((0,0)\), using binary nodes and periodic
-spines, so all values have regular realizations in \(\Thin\).
+To prove minimality it suffices to generate every pair from an
+arbitrary one. The reversal of \(p=(a,b)\) is \(f(p,p)=(b,a)\).
+Combining \(p\) with its reversal gives \((b,b)\).
+With constant sides \((b,b)\) and periodic directions \(0,1\),
+the spine has value \((b+1,b)\) by~\eqref{eq:digit}. Reversal
+followed by a binary combination now gives \((b+1,b+1)\).
+Thus every nonempty closed set contains all diagonals, and two
+diagonals give any ordered pair. In particular all pairs arise
+from the marked tree with value \((0,0)\) by binary combinations
+and periodic spines, so all have regular realizations in \(\Thin\).
 
-\emph{The three tests.}
+The three tests reduce to the behavior of a single digit.
 For \(s=(s_0,s_1)\), the maps on \(x=(x_0,x_1)\) are
 \[
          u_{0,s}(x)=(x_1,s_0),\qquad
          u_{1,s}(x)=(s_1,x_0).
 \]
-Every nonempty product is constant or copies one specified input
-digit to one output position with the other output fixed. Each
-has a fixed point. If the copied position is unchanged, choose
-the fixed output digit in the other position. If it changes,
-set both digits to the fixed output digit. Products of two
-opposite directions in either order are nonconstant idempotents,
-which proves the powers test. For extensions, every nonconstant
-map survives at every value. When it reads digit \(d\), continue
-into child \(d\), which keeps that digit variable. Either child
-works for the identity. For exits take a fixed point of the
-constant-letter map. The opposite map is always nonconstant,
-so it survives as required.
+Every nonempty product is constant or copies one input digit to
+one output position and fixes the other output digit. Each product
+has a fixed point. If the copied digit stays in its position,
+only the other digit is prescribed. If it changes position, both
+digits can equal the fixed output digit. Products of two opposite
+directions in either order are nonconstant idempotents, proving
+the powers test. For extensions, every nonconstant map survives
+at every value. A map reading digit \(d\) can continue into child
+\(d\), which keeps that digit variable. Either child works for
+the identity. For exits, any fixed point of the constant-letter
+map suffices, since the opposite map is always nonconstant and
+therefore survives.
 
-\emph{Failure of coverage.}
-An idempotent image with at least two elements is the whole
-square, a row or a column. For any \(a\) in such an image choose
-\(z\) in it differing in just one digit, at position \(d\).
-Any transformation \(t\) keeping \(t(a)\) and \(t(z)\) distinct
-must retain the differing digit in some position, including
-when \(t=\id\). Hence \(t(a)\) cannot be a diagonal \((c,c)\)
-with \(c\ne a_d\). A reversible pair has distinct entries, so
-its first coordinate cannot cover that diagonal. This excludes
-every choice of image and base point.
+The same restriction to one digit prevents coverage. An idempotent
+image with at least two elements is the whole square, a row or a
+column. For any \(a\) in such an image there is a \(z\) in it
+differing in just one digit, at position \(d\). Any transformation
+\(t\) keeping \(t(a)\) and \(t(z)\) distinct must retain the
+differing digit in some position, including when \(t=\id\).
+Hence \(t(a)\) cannot be a diagonal \((c,c)\) with \(c\ne a_d\).
+The entries of a reversible pair are distinct, so no such pair
+has this diagonal as its first coordinate. This excludes every
+choice of image and base point.
 \end{proof}
 
 \section{Finite checks and reproducibility}\label{sec:checks}
 
-The accompanying program \texttt{verify.py} uses only the Python
-standard library. Its mathematical role is to check finite
-instances of the constructions. The arguments for arbitrary
-sizes above use no computational enumeration.
+The program \texttt{verify.py} checks finite instances of the
+algebraic arguments and constructs regular erasure witnesses.
+It uses only the Python standard library. The proofs for arbitrary
+sizes are independent of the enumerations.
 
 \subsection{Tables and transformation monoids}
 
 For each size \(m\leq 4\), the program enumerates onto binary
 tables whose rows and columns generate a monoid satisfying
-\eqref{eq:fix}. Table~\ref{tab:counts} reports numbers of
-\emph{labelled} tables. The first column of counts includes
-surjectivity and the fixed-point test. The next three impose
-the successive tests of Section~\ref{sec:square}. The last
-requires some idempotent image of size at least two and some
-base point in it satisfying coverage. The program checks coverage
-even on the tables that fail one of the three intermediate tests.
+\eqref{eq:fix}. Table~\ref{tab:counts} counts \emph{labelled}
+tables. The first column of counts includes surjectivity and
+the fixed-point test. The next three add the successive tests of
+Section~\ref{sec:square}. The last requires an idempotent image
+of size at least two with some base point satisfying coverage.
+Although the counts are cumulative, the program checks coverage
+even for tables failing an intermediate test.
 
 \begin{table}[htbp]
 \centering
@@ -1490,73 +1760,106 @@ even on the tables that fail one of the three intermediate tests.
 \end{tabular}
 \end{table}
 
-A row and a column are selected at each successive index, matching
-all entries at intersections. A pair of generators producing a
-fixed-point-free transformation already precludes a completion.
-The program precomputes this pairwise compatibility, then checks
-the entire generated monoid on completed representatives.
-Simultaneous renaming of arguments and values and transposition
-preserve the tests. The search keeps the lexicographically least
-row list in each orbit. A partial table is discarded if a chosen
-row, or a column after transposition, can be moved to the first
-position with a smaller first row. At completion all ties for
-the first row are checked and the orbit weight is
-\(2m!/|\operatorname{Stab}(f)|\). For \(m\leq 3\), direct
-enumeration without symmetry reduction checks the first count.
-On four points there are \(46\,340\) orbits after the first test
-and \(449\) after exits.
+The enumeration chooses a row and a column at each successive
+index, matching entries at intersections. A pair of generators
+producing a fixed-point-free transformation already precludes
+completion. The program precomputes this pairwise compatibility
+and checks the entire generated monoid on completed representatives.
+
+Simultaneous renaming of arguments and values, as well as
+transposition, preserves the tests. The search keeps the
+lexicographically least row list in each orbit. It discards a
+partial table if a chosen row, or a column after transposition,
+can be moved to the first position with a smaller first row.
+At completion the program checks all ties for the first row and
+weights the orbit by \(2m!/|\operatorname{Stab}(f)|\).
+For \(m\leq 3\) a direct enumeration without symmetry reduction
+checks the first count. On four points there are \(46\,340\)
+orbits after the first test and \(449\) after exits.
 
 Independently, the program enumerates the \(449\) monoids on
-three labelled points satisfying~\eqref{eq:fix}. For every
-idempotent image of size at least two and each base point it
-checks the directed comparison and reversible-pair obstruction
-using transitive closure and ordered-pair orbits. It also tests
-the group on three disjoint pairs generated by flipping any two
-pairs at once. Each group element has a fixed point, although
-none is common to the whole group. The digit-pair construction
+three labelled points satisfying~\eqref{eq:fix}. Within each
+monoid it counts each distinct idempotent image of size at least
+two once for each choice of base point in that image. For all
+\(2\,679\) pointed images it checks the directed comparison and
+reversible-pair obstruction using transitive closure and ordered-pair
+orbits. It also tests the group on three disjoint pairs generated
+by flipping any two pairs at once. Each element has a fixed point,
+although none is common to the whole group. The digit-pair construction
 is checked at \(k=2,3,4,5\), including generation from each
 singleton by binary combinations and alternating spines.
 
 \subsection{Regular witnesses}
 
 For Proposition~\ref{prop:budget} with \(k=0,1,2,3\), the program
-finds witnesses in rounds \(1,2,3,4\) with respective ranks
-\(1,2,3,4\). Membership games on the resulting finite generators
-independently check their profiles. A further \(75\) tests with
-mixed priorities compare period products with the full games.
-As a negative control, a search that guesses an arbitrary path
-to a mark is ambiguous. Its search state accepts every tree
-in \(\Thin\) and rejects \(Z\), and the saturation finds no
-included profile for this table.
+checks that the pair consisting of the discovery round and the
+branch rank is exactly \((k+1,k+1)\). Membership games on the
+resulting finite generators independently check their profiles.
+For comparison, the ambiguous automaton that guesses an arbitrary
+path to a mark accepts every tree in \(\Thin\) from its search
+state and rejects \(Z\). For this table the saturation finds no
+profile satisfying the inclusion.
 
-For the rank computation, restrict a generator to zero vertices
-and consider the components reachable from its root along zeros.
-A vertex with two internal child edges in one strongly connected
-component permits independent binary choices on repeated returns
-to that vertex, even when the two successors coincide. The
-resulting branch set contains a perfect subset. Otherwise each
-cyclic component is a simple directed cycle. Let \(j\) be the
-largest rank among the exit cones, using zero for empty cones.
-The branch staying on the cycle survives \(j\) derivatives,
-because exits of maximal rank recur arbitrarily far down that
-branch. More explicitly, for each \(i<j\) those exits contain
-points of the \(i\)-th derivative arbitrarily close to it.
-After \(j\) derivatives it is the only possible remaining point,
-so the component has rank \(j+1\). An acyclic zero vertex takes
-the maximum of its children's ranks, and a marked root gives
-rank zero. This recursion also propagates an infinite rank from
-any reachable component containing a perfect subset.
+The program compares period products with full membership games
+in \(75\) random trials with seed \(711\), taking \(25\) trials
+at each of \(2,3,4\) states. For each state and bit it samples
+between zero and three distinct rows. State priorities are drawn
+independently from \(0\) through \(4\), so a trial may use just
+one parity. Period lengths range from \(1\) to \(6\). At each
+position the program samples a direction from \(\Dir\) and a side
+tree from \(\{Z,O\}\). It compares the entire root profile, including
+cases where the product relation is empty. A separate fixed example
+tests a nonempty product with competing even and odd loops and
+higher priorities confined to the first step.
 
-The program implements witness construction and these finite
-checks. The general decision procedure of Section~\ref{sec:search}
-is given mathematically, including its use of MSO decision and
-infinite-word determinization.
+The rank computation uses the strongly connected components of
+the zero vertices reachable from the root along zeros. A vertex
+with two child edges inside its component permits independent
+binary choices on repeated returns, even when the two successors
+coincide. The resulting branch set contains a perfect subset.
+
+In the absence of such a vertex each cyclic component is a simple
+directed cycle. If \(j\) is the largest rank among its exit cones,
+with zero for empty cones, the branch staying on the cycle
+survives \(j\) derivatives. Indeed, exits of maximal rank recur
+arbitrarily far down that branch. For each \(i<j\) those exits
+contain points of the \(i\)-th derivative arbitrarily close to
+it. After \(j\) derivatives only the branch itself remains, so
+the component has rank \(j+1\). An acyclic zero vertex takes the
+maximum of its children's ranks, and a marked root gives rank zero.
+Processing the components in reverse topological order propagates
+infinite rank from every reachable component containing a perfect
+subset.
+
+The game solver uses an explicit stack. Two further tests exercise
+deep inputs. On \(1\,100\) states with priority equal to the state
+number, zero keeps the state and one advances it cyclically in
+both children. Exactly the even states accept \(Z\), while no state
+accepts \(O\), giving a witness at round zero. In the rank test
+both directions advance along a chain to the first mark at depth
+\(349\), so the zero-branch set is empty and its rank is zero.
+
+The implementation covers witness construction and the finite
+checks above. The general decision procedure of
+Section~\ref{sec:search}, including MSO decision and infinite-word
+determinization, is given in the paper.
+
+\section*{Formalization}
+The accompanying Lean~4 archive \texttt{UPTA-Recognizability-lean4.tar.gz}
+formalizes all numbered theorems, propositions, lemmas and corollaries
+in this paper, including the decision procedure and witness construction
+for statewise unambiguous automata, the nonconstructive erasure existence
+theorem for general unambiguous parity tree automata, and the impossibility
+of monadic second-order leaf choice on thin binary trees. The archive's
+\texttt{SCOPE.md} records the Lean entry points, hypotheses and library
+layout for each statement, while finite examples and randomized checks
+remain in \texttt{verify.py}.
 
 \section*{AI Disclosure}
-Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{12}
 
 \bibitem{BS}
 Marcin Bilkowski and Micha{\l} Skrzypczak.
@@ -1565,6 +1868,12 @@ uniformization problems on infinite trees}.
 In \emph{Computer Science Logic 2013 (CSL 2013)}, LIPIcs 23,
 pp.~81--100. Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik,
 2013.
+
+\bibitem{CLNW}
+Arnaud Carayol, Christof L\"oding, Damian Niwi\'nski and Igor Walukiewicz.
+\href{https://doi.org/10.2478/s11533-010-0046-z}{Choice functions
+and well-orderings over the infinite binary tree}.
+\emph{Central European Journal of Mathematics} 8(4), pp.~662--682, 2010.
 
 \bibitem{CL}
 Thomas Colcombet and Christof L\"oding.
@@ -1618,6 +1927,14 @@ Micha{\l} Skrzypczak.
 thin trees}.
 In \emph{Descriptive Set Theoretic Methods in Automata Theory},
 LNCS 9802, pp.~137--156. Springer, 2016.
+
+\bibitem{Skrzypczak18}
+Micha{\l} Skrzypczak.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2018.140}{Unambiguous
+languages exhaust the index hierarchy}.
+In \emph{45th International Colloquium on Automata, Languages,
+and Programming (ICALP 2018)}, LIPIcs 107, pp.~140:1--140:14.
+Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik, 2018.
 
 \bibitem{Zielonka}
 Wies{\l}aw Zielonka.

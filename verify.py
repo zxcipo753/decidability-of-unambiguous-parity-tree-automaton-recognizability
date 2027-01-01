@@ -6,7 +6,6 @@ Requires Python 3.9 or later with assertions enabled. Uses the standard library.
 The table search checks necessary algebraic conditions. The proofs for
 arbitrary finite sizes and the recognizability algorithm are in main.tex.
 """
-from functools import lru_cache
 from itertools import permutations, product
 from math import factorial
 
@@ -97,6 +96,8 @@ def check_monoids():
         if all(table[i][j] & mask for i in subset for j in subset):
             count += 1
             checks += check_comparisons(points, [maps[i] for i in subset])
+    assert count == 449
+    assert checks == 2679
 
     # Nontrivial permutation example with NO common fixed point. Each
     # nonidentity element fixes a different pair of the six points.
@@ -182,17 +183,17 @@ def operations(n):
         assert stabilizer and 2 * factorial(n) % stabilizer == 0
         return 2 * factorial(n) // stabilizer
 
-    def build(rows, cols, allowed):
+    def first_pairs():
+        for r in ids:
+            if least[0][r] != r:
+                continue
+            masks = [compatible[r] & sum(1 << g for g in ids if least[i][g] >= r)
+                     for i in points]
+            for c in bits(masks[0] & match[0][maps[r][0]]):
+                yield (r,), (c,), [v & compatible[c] for v in masks[1:]]
+
+    def extensions(rows, cols, allowed):
         i = len(rows)
-        if i == n:
-            if len({z for g in rows for z in maps[g]}) < n:
-                return
-            size = weight(rows, cols)
-            if size:
-                members = generate(rows + cols)
-                if members is not None:
-                    yield maps, mul, ident, rows, cols, members, size
-            return
         left = right = allowed[0]
         for j in range(i):
             left &= match[j][maps[cols[j]][i]]
@@ -202,16 +203,26 @@ def operations(n):
         for r in bits(left):
             for c in bits(right & compatible[r] & match[i][maps[r][i]]):
                 joint = compatible[r] & compatible[c]
-                yield from build(rows + (r,), cols + (c,),
-                                 [mask & joint for mask in allowed[1:]])
+                yield rows + (r,), cols + (c,), [mask & joint for mask in allowed[1:]]
 
-    for r in ids:
-        if least[0][r] != r:
+    # One iterator per depth preserves the ordering without storing siblings.
+    stack = [first_pairs()]
+    while stack:
+        candidate = next(stack[-1], None)
+        if candidate is None:
+            stack.pop()
             continue
-        masks = [compatible[r] & sum(1 << g for g in ids if least[i][g] >= r)
-                 for i in points]
-        for c in bits(masks[0] & match[0][maps[r][0]]):
-            yield from build((r,), (c,), [v & compatible[c] for v in masks[1:]])
+        rows, cols, allowed = candidate
+        if len(rows) < n:
+            stack.append(extensions(rows, cols, allowed))
+            continue
+        if len({z for g in rows for z in maps[g]}) < n:
+            continue
+        size = weight(rows, cols)
+        if size:
+            members = generate(rows + cols)
+            if members is not None:
+                yield maps, mul, ident, rows, cols, members, size
 
 
 def local_stage(points, maps, mul, ident, rows, cols, members):
@@ -333,7 +344,7 @@ def check_tables():
 
 
 def parity_game(edges, owner, priority):
-    """Zielonka recursion with maximum priority and Even = player 0."""
+    """Zielonka's algorithm with an explicit stack, maximum priority, Even = 0."""
     edges = [set(children) for children in edges]
     assert all(edges)
 
@@ -350,23 +361,38 @@ def parity_game(edges, owner, priority):
                 return won
             won.update(delta)
 
-    def solve(space):
-        if not space:
-            return [set(), set()]
-        p = max(priority[i] for i in space)
-        a, b = p % 2, 1 - p % 2
-        high = {i for i in space if priority[i] == p}
-        first = attract(space, high, a)
-        regions = solve(space - first)
-        if not regions[b]:
-            regions[a].update(first)
-            return regions
-        second = attract(space, regions[b], b)
-        regions = solve(space - second)
-        regions[b].update(second)
-        return regions
+    # A frame records the parent game, player and attractor. A None parent
+    # marks the second descent, after which the player keeps the attractor.
+    stack = []
+    space = set(range(len(edges)))
+    while True:
+        regions = [set(), set()]
+        while space:
+            p = max(priority[i] for i in space)
+            a = p % 2
+            # Every residual game is total. If all priorities have the
+            # same parity, every infinite play has that winner.
+            if all(priority[i] % 2 == a for i in space):
+                regions[a] = space
+                break
+            high = {i for i in space if priority[i] == p}
+            first = attract(space, high, a)
+            stack.append((space, a, first))
+            space = space - first
 
-    return solve(set(range(len(edges))))[0]
+        # Propagate the solved subgame until a second descent is needed.
+        while stack:
+            parent, a, won = stack.pop()
+            b = 1 - a
+            if parent is None or not regions[b]:
+                regions[a].update(won)
+                continue
+            second = attract(parent, regions[b], b)
+            stack.append((None, b, second))
+            space = parent - second
+            break
+        else:
+            return regions[0]
 
 
 def profile_on_graph(graph, start, table, priority):
@@ -392,27 +418,54 @@ def profile_on_graph(graph, start, table, priority):
 
 def branch_rank(graph, start):
     """Exact finite derivative rank of a regular zero-branch set, or infinity."""
-    reach = {v: {v} | set(graph[v][1:]) for v in range(len(graph))
-             if graph[v][0] == 0}
-    for v in reach:
-        reach[v].intersection_update(reach)
-    for k in reach:
-        for v in reach:
-            if k in reach[v]:
-                reach[v].update(reach[k])
+    if graph[start][0]:
+        return 0
+    # Iterative Kosaraju passes on the zero vertices reachable through zeros.
+    parents = [[] for _ in graph]
+    finished = []
+    seen = set()
+    stack = [(start, False)]
+    while stack:
+        v, leaving = stack.pop()
+        if leaving:
+            finished.append(v)
+        elif v not in seen:
+            seen.add(v)
+            stack.append((v, True))
+            for w in graph[v][1:]:
+                if graph[w][0] == 0:
+                    parents[w].append(v)
+                    stack.append((w, False))
 
-    @lru_cache(None)
-    def rank(v):
-        if v not in reach:
-            return 0
-        component = {w for w in reach[v] if v in reach[w]}
-        internal = [sum(z in component for z in graph[w][1:]) for w in component]
-        if max(internal) == 2:
+    # The remaining vertices in seen are those not yet assigned a component.
+    components = []
+    for v in reversed(finished):
+        if v not in seen:
+            continue
+        seen.remove(v)
+        component = {v}
+        pending = [v]
+        while pending:
+            for w in parents[pending.pop()]:
+                if w in seen:
+                    seen.remove(w)
+                    component.add(w)
+                    pending.append(w)
+        components.append(component)
+
+    # Sinks first, so all exits have known ranks. Marked exits stay at zero.
+    ranks = [0] * len(graph)
+    for component in reversed(components):
+        # Count directions separately even when both lead to the same vertex.
+        internal = max(sum(w in component for w in graph[v][1:]) for v in component)
+        if internal == 2:
             return float("inf")
-        exits = [rank(z) for w in component for z in graph[w][1:] if z not in component]
-        return max(internal) + max(exits, default=0)
-
-    return rank(start)
+        exits = (ranks[w] for v in component for w in graph[v][1:]
+                 if w not in component)
+        rank = internal + max(exits, default=0)
+        for v in component:
+            ranks[v] = rank
+    return ranks[start]
 
 
 def multiply(first, second):
@@ -520,6 +573,23 @@ def bounded_rights(k):
     return table, (1,) * (k+1) + (0,) * (k+1)
 
 
+def check_deep_inputs():
+    # Z fixes each state. On O the cycle visits all 1100 priorities forever.
+    n = 1100
+    table = {(q, a): [((q + a) % n,) * 2]
+             for q in range(n) for a in (0, 1)}
+    priority = tuple(range(n))
+    blank = profile_on_graph([(0, 0, 0)], 0, table, priority)
+    assert blank == frozenset(range(0, n, 2))
+    graph, root, profile, level = erasure_witness(table, priority)
+    assert (graph, root, profile, level) == ([(1, 0, 0)], 0, frozenset(), 0)
+
+    depth = 349
+    graph = [(0, i + 1, i + 1) for i in range(depth)] + [(1, depth, depth)]
+    assert branch_rank(graph, 0) == 0
+    print("Cyclic table with", n, "states and chain of depth", depth, "passed")
+
+
 def check_erasure():
     assert branch_rank([(0, 0, 0)], 0) == float("inf")
     for k in range(4):
@@ -530,7 +600,8 @@ def check_erasure():
         assert p == profile_on_graph(graph, root, table, priority)
         assert p <= blank and k not in p
         rank = branch_rank(graph, root)
-        assert k+1 <= rank <= level <= (1 << len(priority)) - 1
+        assert (level, rank) == (k + 1, k + 1)
+        assert level <= (1 << len(priority)) - 1
         print("Right budget", k, "states", len(priority),
               "witness round", level, "actual branch rank", rank)
     # Negative control. A nondeterministic search for any mark is ambiguous.
@@ -538,8 +609,24 @@ def check_erasure():
                  (1, 0): [(1, 1)], (1, 1): [(1, 1)]}
     assert erasure_witness(ambiguous, (1, 0), audit=True) is None
 
-    # Independent mixed-priority checks for period composition, with each
-    # computed value compared against the parity game on the entire graph.
+
+def check_periods():
+    # State 0 can choose either loop, state 4 only the odd loop. Their
+    # higher initial priorities are transient. Only state 3 accepts O.
+    priority = (5, 2, 3, 0, 4)
+    table = {(0, 0): [(1, 3), (2, 3)], (1, 0): [(1, 3)], (2, 0): [(2, 3)],
+             (3, 1): [(3, 3)], (4, 0): [(2, 3)]}
+    graph = [(1, 0, 0), (0, 2, 0), (0, 1, 0)]
+    side = profile_on_graph(graph, 0, table, priority)
+    assert side == {3}
+    letter = frozenset((q, priority[q], l) for q in range(len(priority))
+                       for l, r in table.get((q, 0), ()) if r in side)
+    block = multiply(letter, letter)
+    assert block == {(0, 5, 1), (0, 5, 2), (1, 2, 1), (2, 3, 2), (4, 4, 2)}
+    full = profile_on_graph(graph, 1, table, priority)
+    assert periodic_profile(block) == full == {0, 1}
+
+    # Seeded comparisons include empty relations and single-parity tables.
     from random import Random
     rng = Random(711)
     checked = 0
@@ -563,13 +650,17 @@ def check_erasure():
                 rel = letter if rel is None else multiply(rel, letter)
             assert periodic_profile(rel) == profile_on_graph(graph, 2, table, pri)
             checked += 1
-    print("Spine versus full parity game", checked, "mixed-priority tests passed")
+    assert checked == 75
+    print("Spine versus full parity game", checked,
+          "seeded comparisons and fixed case passed")
 
 
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
+    check_deep_inputs()
     check_erasure()
+    check_periods()
     check_monoids()
     check_pair_algebras()
     check_tables()
