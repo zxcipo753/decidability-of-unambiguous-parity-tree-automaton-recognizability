@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite this work using the metadata below."
+title: "Decidability of Unambiguous Parity Tree Automaton Recognizability"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+date-released: "2027-01-01"
+license: MIT
+abstract: >-
+  A manuscript and finite verification program for deciding whether a
+  regular language of infinite binary trees has an unambiguous parity
+  presentation. The program constructs regular erasure witnesses for
+  statewise unambiguous automata and checks the finite transformation
+  monoids, binary operations and periodic spines used in the proofs.
+keywords:
+  - unambiguous parity tree automata
+  - infinite trees
+  - decidability
+  - monadic second-order logic
+  - Cantor-Bendixson rank
+  - finite transformation monoids
