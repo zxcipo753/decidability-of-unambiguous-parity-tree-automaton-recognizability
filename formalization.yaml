@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: "Decidability of Unambiguous Parity Tree Automaton Recognizability"
+  description: "Standalone Lean 4 formalization of the decidability of unambiguous parity tree automaton (UPTA) recognizability over infinite binary trees. UPTAChallenge declares the main decision and synthesis theorems (UPTA.decision, UPTA.recognizability, UPTA.present_iff, UPTA.deterministic), regular Cantor-Bendixson-rank erasure and nonseparation theorems (UPTA.erasure_exists, UPTA.separate, UPTA.no_separator, UPTA.termination, UPTA.erasure, UPTA.trimmed_statewise, UPTA.trimmed_erasure), the impossibility of monadic second-order leaf choice on thin ranked binary trees (UPTA.MSO.choice), and the five internal infinite-word parity determinization and Rabin-pair specifications (Parity.Effective.scans_iff, Parity.Effective.determinize_iff, Parity.Effective.pairs_iff, Parity.Effective.flip, Parity.Effective.reject_iff) used in UPTA.Reader constructions. Specialized structural and lower-bound modules (Budget, Square, Decompositions, PeriodicSpine, PeriodProduct, Samples) remain proved in UPTA/ and Parity/ and re-exported by UPTASolution."
+  url: https://github.com/zxcipo753/decidability-of-unambiguous-parity-tree-automaton-recognizability
+  authors:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+    - name: Peiwei Wu
+  responsible_maintainers:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+  corresponding_author: Qian Peng
+  contact: qianpeng@student.unimelb.edu.au
+  license: MIT
+  license_note: "Qian Peng and Peiwei Wu explicitly release this Lean 4 formalization repository under the MIT License (LICENSE); Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) covers the companion Zenodo preprint and manuscript main.tex."
+
+classification:
+  arxiv: [cs.LO, cs.FL, math.LO]
+  msc2020: ["03D05", "68Q45", "03B25", "03E15"]
+
+sources:
+  - type: paper
+    title: "Decidability of Unambiguous Parity Tree Automaton Recognizability"
+    authors: [Qian Peng, Peiwei Wu]
+    id: "doi:10.5281/zenodo.25866033"
+    location: "Zenodo v1.0.1, 1 January 2027"
+    relationship: formalizes
+    author_endorsement: participated
+    license: CC-BY-4.0
+    note: "Concept DOI 10.5281/zenodo.25861097; version deposit doi:10.5281/zenodo.25866033 (v1.0.1). Upstream repository https://github.com/zxcipo753/decidability-of-unambiguous-parity-tree-automaton-recognizability at commit 11d8ed99958dbbe748b77db8e527541faba42087. This Palomar submission packages standalone UPTAChallenge.lean alongside Parity/, UPTA/, and UPTASolution.lean."
+  - type: paper
+    title: "Unambiguity and uniformization problems on infinite trees"
+    authors: [Marcin Bilkowski, Michal Skrzypczak]
+    id: "doi:10.4230/LIPIcs.CSL.2013.81"
+    location: "Computer Science Logic 2013 (CSL 2013), LIPIcs 23, pp. 81-100, 2013"
+    relationship: background
+    note: "Establishes non-definability and thin-tree uniformization background for unambiguous parity tree automata."
+  - type: paper
+    title: "Choice functions and well-orderings over the infinite binary tree"
+    authors: [Arnaud Carayol, Christof Löding, Damian Niwiński, Igor Walukiewicz]
+    id: "doi:10.2478/s11533-010-0046-z"
+    location: "Central European Journal of Mathematics 8(4), pp. 662-682, 2010"
+    relationship: background
+    note: "Classical impossibility background for monadic second-order choice functions on infinite binary trees (specialized here on thin ranked trees in UPTA.MSO.choice)."
+  - type: paper
+    title: "Unambiguous languages exhaust the index hierarchy"
+    authors: [Michal Skrzypczak]
+    id: "doi:10.4230/LIPIcs.ICALP.2018.140"
+    location: "45th International Colloquium on Automata, Languages, and Programming (ICALP 2018), LIPIcs 107, pp. 140:1-140:14, 2018"
+    relationship: background
+    note: "Background showing unambiguous parity tree automata exhaust the Mostowski index hierarchy, motivating recognizability without a prescribed output-size or priority bound, decided by finite candidate enumeration."
+  - type: paper
+    title: "From nondeterministic Büchi and Streett automata to deterministic parity automata"
+    authors: [Nir Piterman]
+    id: "doi:10.2168/LMCS-3(3:5)2007"
+    location: "Logical Methods in Computer Science 3(3), article 5, 2007"
+    relationship: background
+    note: "Background on infinite-word parity determinization; Parity.Effective formalizes a self-contained finite-tree-factor determinizer in Lean 4."
+  - type: paper
+    title: "Infinite games on finitely coloured graphs with applications to automata on infinite trees"
+    authors: [Wieslaw Zielonka]
+    id: "doi:10.1016/S0304-3975(98)00009-7"
+    location: "Theoretical Computer Science 200(1-2), pp. 135-183, 1998"
+    relationship: background
+    note: "Background on finite parity games; Parity.FiniteSolver and Parity.Contest implement self-contained positional parity game solving."
+  - type: paper
+    title: "Decidability of second-order theories and automata on infinite trees"
+    authors: [Michael O. Rabin]
+    id: "doi:10.2307/1995086"
+    location: "Transactions of the American Mathematical Society 141, pp. 1-35, 1969"
+    relationship: background
+    note: "Foundational closure and emptiness framework for tree automata on infinite binary trees."
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: Antigravity
+    - method: agent
+      tool_setup: Codex
+  notes: "Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting."
+
+review:
+  status: agent-reviewed
+  notes: "Prepared from Parity/ and UPTA/ (commit 11d8ed99958dbbe748b77db8e527541faba42087, Lean 4.35.0, pinned mathlib4) alongside standalone UPTAChallenge.lean, UPTASolution.lean, comparator.json, lakefile.toml, and formalization.yaml for independent cloud CI build (`UPTAChallenge` and `UPTASolution`) and comparator verification."
+
+scope:
+  included: "17 targets in UPTAChallenge.lean covering headline theorems of the manuscript and the internal word-automaton specs required by UPTA.Reader definitions: UPTA.decision and UPTA.recognizability (decision procedure without a prescribed output-size or priority bound, decided by finite candidate enumeration), UPTA.present_iff and UPTA.deterministic (executable presentation and deterministic fast path), UPTA.erasure_exists, UPTA.separate, and UPTA.no_separator (nonconstructive regular thin erasure under Statewise A and separation theorems for [Finite Q] Aut Bool Q automata), UPTA.trimmed_statewise, UPTA.termination, UPTA.erasure, and UPTA.trimmed_erasure (constructive generator witness search of Cantor-Bendixson rank at most 2^|Q| - 1 for Bool-alphabet Program Bool Bool Q h automata under Statewise A.aut or trimmed UAut A.aut), UPTA.MSO.choice (impossibility of MSO leaf-choice formulas on thin ranked binary trees), and the 5 internal Parity.Effective specifications (Parity.Effective.scans_iff, Parity.Effective.determinize_iff, Parity.Effective.pairs_iff, Parity.Effective.flip, Parity.Effective.reject_iff) invoked inside UPTA.Reader.{neg, compile, both}."
+  conventions: "Binary tree addresses use child-first Addr := List Bool (Tree S := Addr -> S) with false/true branching and cone shifting cone t v u = t (u ++ v). Parity acceptance requires every infinite branch to have an even maximum infinitely recurring priority (Wins / AllWin). Unamb (Lang A.aut) quantifies over all finite state types and priorities without a prescribed output bound. B0 t (with Unicode subscript zero) denotes all-zero branches, Thin t is countability of B0 t, and RankLE t n denotes emptiness of the n-th Cantor-Bendixson derivative. All Challenge data types, instances, computable checkers, and helper theorems used in definitions are included verbatim in UPTAChallenge.lean (980 physical lines, 48,603 bytes), while only the 17 comparator.json target theorems are sorry-stubbed; proofs reside in Parity/ and UPTA/ and are re-exported by UPTASolution.lean."
+  excluded: "Auxiliary structural, algebraic, and separation modules that are not required to state or typecheck the 17 Challenge targets remain proved in Parity/ and UPTA/ (and exported by UPTASolution.lean) but are omitted from UPTAChallenge.lean to stay under the 1,000-line Challenge cap: UPTA.Budget (right-step budget separations), UPTA.Square (square-algebra thin realizations), UPTA.Decompositions / UPTA.Sections / UPTA.Partitions / UPTA.Substitute (rectangle and partition decompositions), UPTA.PeriodicSpine / UPTA.PeriodProduct / UPTA.Comparison / UPTA.Constant (transformation-semigroup spine obstructions), UPTA.Labelling / UPTA.Branches / UPTA.Correct / UPTA.ThinInduction (completeness proofs), UPTA.Samples (small concrete automata), and intermediate Parity correctness lemmas. Diagnostic scratch Statements.lean (#print axioms) is excluded from the build. Auxiliary Python checks in verify.py are separate and supply no hypotheses to Lean theorems."
+  permitted_axioms: [propext, Quot.sound, Classical.choice]
+
+known_gaps:
+  - "UPTAChallenge.lean spans 980 physical lines (48,603 bytes), within the 1,000-line / 100 KiB hard ceiling for Palomar Comparator comparison while exceeding the preferred 300-line / 32 KiB audit surface due to self-contained Parity.Effective determinizer, UPTA.Reader, and generator definitions."
+  - "Five internal Parity.Effective theorems (scans_iff, determinize_iff, pairs_iff, flip, reject_iff) appear as sorry-stubbed Challenge targets because UPTA.Reader.{neg, compile, both} store proof terms for exactRun inside the computational Reader structure."
+  - "Constructive generator witness theorems (UPTA.termination, UPTA.erasure, UPTA.trimmed_erasure) specialize to Bool-alphabet Program Bool Bool Q h inputs matching Generator Bool, while UPTA.erasure_exists, UPTA.separate, and UPTA.no_separator hold for general [Finite Q] (A : Aut Bool Q)."
+  - "Specialized separation and algebraic modules (UPTA.Budget, UPTA.Square, UPTA.PeriodicSpine, UPTA.PeriodProduct, UPTA.Decompositions, UPTA.Samples) are proved in UPTA/ and re-exported by UPTASolution.lean rather than duplicated in UPTAChallenge.lean."

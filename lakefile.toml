@@ -1,0 +1,29 @@
+name = "upta"
+version = "0.1.0"
+defaultTargets = ["Parity", "UPTA", "UPTASolution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Parity"
+
+[[lean_lib]]
+name = "UPTA"
+
+[[lean_lib]]
+name = "UPTAChallenge"
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = false
+weak.warn.sorry = false
+
+[[lean_lib]]
+name = "UPTASolution"
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true

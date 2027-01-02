@@ -1,0 +1,28 @@
+{
+  "challenge_module": "UPTAChallenge",
+  "solution_module": "UPTASolution",
+  "theorem_names": [
+    "Parity.Effective.scans_iff",
+    "Parity.Effective.determinize_iff",
+    "Parity.Effective.pairs_iff",
+    "Parity.Effective.flip",
+    "Parity.Effective.reject_iff",
+    "UPTA.MSO.choice",
+    "UPTA.erasure_exists",
+    "UPTA.separate",
+    "UPTA.no_separator",
+    "UPTA.decision",
+    "UPTA.recognizability",
+    "UPTA.trimmed_statewise",
+    "UPTA.termination",
+    "UPTA.erasure",
+    "UPTA.trimmed_erasure",
+    "UPTA.deterministic",
+    "UPTA.present_iff"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
